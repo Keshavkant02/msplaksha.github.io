@@ -5,55 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Join MOSAIC | MOSAIC Lab</title>
   <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="Opportunities to join MOSAIC Lab at Plaksha University for students, research fellows, and postdoctoral researchers." />
+  <meta name="author" content="MOSAIC Lab, Plaksha University" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Join MOSAIC | MOSAIC Lab" />
+  <meta property="og:description" content="Opportunities to join MOSAIC Lab at Plaksha University for students, research fellows, and postdoctoral researchers." />
+  <meta property="og:url" content="https://msplaksha.github.io/mosaic/join.html" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237b61ff'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial,sans-serif' font-size='20' font-weight='bold' text-anchor='middle' fill='white'%3EM%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..700&display=swap"></noscript>
+  <script>(function(){try{var r=document.documentElement;if(localStorage.getItem("theme")==="light"){r.setAttribute("data-theme","light");}localStorage.removeItem("motion");}catch(e){}})();</script>
+  <script>window.mosaicIsLight=function(el){return document.documentElement.getAttribute("data-theme")==="light"&&!(el&&el.closest&&el.closest(".dark-island"));};</script>
+  <script src="theme-runtime.js" defer></script>
+  <script src="nav-runtime.js" defer></script>
+  <script src="canvas-runtime.js" defer></script>
+  <script src="motion/page-bg.js" defer></script>
+  <script src="motion/card-tilt.js" defer></script>
+  <meta name="theme-color" content="#14161c">
 </head>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  const toggle = document.getElementById("theme-toggle");
-  const root = document.documentElement;
-  const saved = localStorage.getItem("theme");
-  if (saved === "light") {
-    root.setAttribute("data-theme","light");
-    toggle.textContent = "☀️";
-  } else {
-    toggle.textContent = "🌙";
-  }
-  toggle?.addEventListener("click", () => {
-    const lightMode = root.getAttribute("data-theme") === "light";
-    if (lightMode) {
-      root.removeAttribute("data-theme");
-      toggle.textContent = "🌙";
-      localStorage.setItem("theme","dark");
-    } else {
-      root.setAttribute("data-theme","light");
-      toggle.textContent = "☀️";
-      localStorage.setItem("theme","light");
-    }
-  });
-});
-</script>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  const menuButton = document.getElementById("menu-toggle");
-  const nav = document.getElementById("site-nav");
-  if (!menuButton || !nav) return;
-
-  function closeMenu() {
-    nav.classList.remove("is-open");
-    menuButton.setAttribute("aria-expanded", "false");
-  }
-
-  menuButton.addEventListener("click", () => {
-    const isOpen = nav.classList.toggle("is-open");
-    menuButton.setAttribute("aria-expanded", String(isOpen));
-  });
-  nav.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 860) closeMenu();
-  });
-});
-</script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   const buttons = document.querySelectorAll(".abstract-toggle");
@@ -73,47 +45,17 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  document.querySelectorAll("[data-update-status]").forEach(tag => {
-    const start = new Date(`${tag.dataset.startDate}T00:00:00`);
-    const end = new Date(`${tag.dataset.endDate || tag.dataset.startDate}T00:00:00`);
-    tag.classList.remove("is-upcoming", "is-ongoing");
-
-    if (today < start) {
-      tag.textContent = "Upcoming";
-      tag.classList.add("is-upcoming");
-    } else if (today <= end) {
-      tag.textContent = "Ongoing";
-      tag.classList.add("is-ongoing");
-    } else {
-      tag.textContent = "";
-    }
-  });
-});
-</script>
-<script>
 // Fade-up on scroll for .reveal elements
 document.addEventListener("DOMContentLoaded", function () {
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => {
       if (e.isIntersecting) {
-        e.target.classList.remove("reveal-pending");
         e.target.classList.add("revealed");
         obs.unobserve(e.target);
       }
     });
   }, { threshold: 0.12 });
-  document.querySelectorAll(".reveal").forEach(el => {
-    if (el.getBoundingClientRect().top < window.innerHeight * 0.95) {
-      el.classList.add("revealed");
-    } else {
-      el.classList.add("reveal-pending");
-      obs.observe(el);
-    }
-  });
+  document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
 });
 </script>
 
@@ -188,25 +130,29 @@ document.addEventListener("DOMContentLoaded", function () {
       <p class="brand-sub">Lab &middot; Molecular Omics, Structure &amp; Image Computing</p>
     </div>
   </div>
-  <button id="menu-toggle" class="menu-toggle" type="button"
-          aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation">
-    <span></span><span></span><span></span>
-  </button>
-  <nav id="site-nav" class="header-nav" aria-label="Main navigation">
-    <a href="index.html">Home</a>
-    <a href="updates.html">Updates</a>
-    <a href="projects.html">Research</a>
-    <a href="members.html">Members</a>
-    <a href="collaborations.html">Collaborations</a>
-    <a href="publications.html">Publications</a>
-    <a href="join.html" class="active-nav">Join</a>
-    <button id="theme-toggle" class="theme-toggle">🌙</button>
+  <nav class="header-nav" aria-label="Primary">
+    <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
+    <ul id="site-menu" class="site-menu" popover="auto">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="updates.html">Updates</a></li>
+      <li><a href="projects.html">Research</a></li>
+      <li><a href="members.html">Members</a></li>
+      <li><a href="collaborations.html">Collaborations</a></li>
+      <li><a href="publications.html">Publications</a></li>
+      <li><a href="join.html" class="active-nav">Join</a></li>
+    </ul>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light theme" title="Toggle theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20 12.7A8 8 0 1 1 11.3 4a6.5 6.5 0 0 0 8.7 8.7z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="7" y2="7"/><line x1="17" y1="17" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="7" y2="17"/><line x1="17" y1="7" x2="19.1" y2="4.9"/></g></svg>
+    </button>
   </nav>
 </header>
+<main>
 
 
 <section class="join-hero-section">
-  <h2 class="section-title">Join MOSAIC</h2>
+  <h1 class="section-title">Join MOSAIC</h1>
+  <h2 class="sr-only">How to join</h2>
   <p class="join-lead">
     We are a computational biology lab using AI, structural biology, and multi-scale data to understand
     diseases that matter most in India.
@@ -217,7 +163,7 @@ document.addEventListener("DOMContentLoaded", function () {
   </p>
   <div class="cta-row" style="margin-top:var(--space-4)">
     <a class="btn" href="mailto:msplaksha[@]gmail[dot]com">Write to us</a>
-    <a class="btn btn-outline" href="https://github.com/msplaksha" target="_blank">Our GitHub</a>
+    <a class="btn btn-outline" href="https://github.com/msplaksha" target="_blank" rel="noopener noreferrer">Our GitHub</a>
   </div>
 </section>
 
@@ -280,9 +226,27 @@ document.addEventListener("DOMContentLoaded", function () {
 </section>
 
 
+</main>
 </div>
-<footer class="site-footer">
-  <p>Designed with AI &middot; Updated and maintained by MOSAIC Lab members</p>
+<footer class="msc-footer">
+  <svg class="msc-edge" aria-hidden="true"></svg>
+  <div class="msc-foot-inner">
+    <span class="msc-wm">M<b>O</b>SAIC</span>
+    <p class="msc-tag">Molecular Omics, Structure &amp; Image Computing</p>
+    <div class="msc-meta">Plaksha University &middot; Mohali, India</div>
+    <div class="msc-divider"></div>
+    <nav class="msc-nav" aria-label="Footer">
+      <a href="index.html">Home</a>
+    <a href="updates.html">Updates</a>
+      <a href="projects.html">Research</a>
+      <a href="members.html">Members</a>
+      <a href="collaborations.html">Collaborations</a>
+      <a href="publications.html">Publications</a>
+      <a href="join.html">Join</a>
+    </nav>
+    <div class="msc-cr">Crafted with AI, maintained by the lab.<span class="msc-sep">&middot;</span><span class="msc-yr">&copy; 2026 MOSAIC Lab</span></div>
+  </div>
 </footer>
+<script src="footer.js" defer></script>
 </body>
 </html>

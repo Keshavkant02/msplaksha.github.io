@@ -1,0 +1,76 @@
+# Editing the MOSAIC site
+
+Every page is a plain HTML file. To change something, open the page, copy the block next to where the new item goes, change the words, save, and push. There is no build step.
+
+You never need to open `motion/` or `vendor/` to change content. Those folders hold the animations and the component library.
+
+To check a change before pushing, run `python -m http.server 8000` in this folder and open http://localhost:8000.
+
+## Photos
+
+- Use JPEG, PNG or WebP. Keep the longest side at most 1200 px for news photos and 600 px for member photos. A good size is under 150 KB.
+- The easiest way to shrink a photo is https://squoosh.app: drop it in, choose WebP at quality 80, and set the width.
+- News photos go in `news_media/`. Member photos go in `members/`.
+- For the faces on the home page, add an 80 × 80 px square copy to `members/thumbs/`.
+
+## Add a member
+
+1. In `members.html`, copy a `<div class="member-card reveal">` block and change the photo, name, role, bio and links.
+2. To show them on the home page:
+   - In `index.html`, find `class="avatars"`.
+   - Copy an `<img>` there, pointing at their thumbnail. `alt` is the name and `data-role` is the role; together they make the tooltip.
+   - Update the members number in the `stat-row` line.
+
+## Add a publication
+
+1. In `publications.html`, copy a `<div class="pub-item reveal">` block. Newest goes first.
+2. In `index.html`, in the `stat-row` line:
+   - Raise the publications number (`<b>30</b>`).
+   - Raise that year's count in `data-years` (for example `2026:2` becomes `2026:3`). These counts draw the small bar chart.
+   - If it is one of the newest, also put it in the "Recent publications" list (`class="a-pubs"`).
+
+## Add a news item
+
+1. In `updates.html`, copy an `<article class="update-card ...">` block, newest first.
+   - Give it a new `id`, and set the `<time datetime="...">` dates. The "upcoming / ongoing" label works itself out from those dates.
+2. To show it on the home page, edit the news card (`class="a-news"`) or the "More news" list (`class="a-news2"`) in `index.html`.
+
+## Add or change a research project
+
+1. In `projects.html`, copy a `<div class="theme-project-card reveal">` block inside the right theme.
+2. The animated picture is the `<canvas ... data-art="...">` line. Choose one of these names:
+
+   | Name | Picture |
+   |---|---|
+   | `dna` | double helix |
+   | `cnn` | neural network |
+   | `cells` | branching cells |
+   | `bbb` | drugs crossing the blood-brain barrier |
+   | `cytokine` | cytokine and receptor |
+   | `allostery` | a repressor on DNA switching a gene on |
+   | `peptide` | peptide residues and predicted activity |
+   | `iron` | hepcidin and ferroportin, blood iron |
+   | `cardiac` | ECG with DNA/RNA/protein layers |
+   | `network` | gene network scan |
+   | `slide` | marrow slide classified tile by tile |
+   | `hotspots` | sequencing reads and hotspot bars |
+
+   An unknown name shows no picture, and the card still works. You can also delete the canvas line.
+3. On the home page (`index.html`), each research theme card has a hidden list, `<ol class="theme-projects" hidden>`, with one `<li>` per project. It also has a line such as `3 projects →`. Update both.
+
+## Words in the home showcase
+
+All the words in the big panel on the home page are in `index.html`, inside `<template id="hero-text">`. That covers:
+
+- the captions under the picture;
+- the line under the protein at each step of the transport cycle;
+- the labels on the step dial;
+- the ten lines of each Genomics story.
+
+Change the text freely, but keep the `data-...` labels.
+
+- `{na}`, `{cl}` and `{gaba}` become the coloured ion marks.
+- In the Genomics lines, `<b class=g>G</b>` (also `a`, `c`, `t`) colours a DNA letter.
+- Each Genomics story belongs to a variant (`data-variant="c.181T>G"`). Its sequence and positions are fixed in `motion/genome.js`, so if you change a number in the words, make sure it is still true.
+
+The tab names (Structure, Genomics, Imaging) and their small lines (`data-sub`) are on the tabs, just above the template.
