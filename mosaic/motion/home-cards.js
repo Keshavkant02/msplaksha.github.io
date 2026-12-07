@@ -22,10 +22,10 @@
       const capEl = document.createElement("small"); capEl.className = "pubcap"; capEl.textContent = `${YEARS[0][0]} – ${YEARS.at(-1)[0]}`; a.append(ch, capEl);
       ch.addEventListener("pointerover", e => { const b = e.target.closest("i"); if (!b) return; ch.querySelectorAll("i[data-on]").forEach(x => x.removeAttribute("data-on")); b.setAttribute("data-on", ""); capEl.textContent = `${b.dataset.y} · ${b.dataset.n} paper${b.dataset.n === "1" ? "" : "s"}`; });
       ch.addEventListener("pointerleave", () => { ch.querySelectorAll("i[data-on]").forEach(x => x.removeAttribute("data-on")); capEl.textContent = `${YEARS[0][0]} – ${YEARS.at(-1)[0]}`; }); } });
-  const nums = [...statsCard.querySelectorAll(".stat b")].map(b => [b, +b.textContent]);
-  const countUp = () => { statsCard.querySelectorAll(".pubyears i").forEach(i => i.style.setProperty("--g", 1)); if (red) return;
-    const t0 = performance.now(); (function tick(now) { const f = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - f, 3); nums.forEach(([b, n]) => b.textContent = Math.round(n * e)); if (f < 1) requestAnimationFrame(tick); })(t0); };
-  if (red) countUp(); else { nums.forEach(([b]) => b.textContent = "0"); const io2 = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io2.disconnect(); setTimeout(countUp, 150); } }, { threshold: 0.5 }); io2.observe(statsCard); }
+  // the numbers themselves count up in card-tilt.js (it replays on every return); it reads the target from data-to
+  statsCard.querySelectorAll(".stat b").forEach(b => { b.dataset.to = b.textContent.trim(); });
+  const grow = () => statsCard.querySelectorAll(".pubyears i").forEach(i => i.style.setProperty("--g", 1));
+  if (red) grow(); else { const io2 = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io2.disconnect(); setTimeout(grow, 150); } }, { threshold: 0.5 }); io2.observe(statsCard); }
 
   // people: names on a grouped tooltip (name = the photo's alt, role = data-role, both in index.html)
   document.querySelectorAll(".a-people .avatars img").forEach((img, i) => { const p = [img.alt, img.dataset.role || ""]; if (!p[0]) return;
