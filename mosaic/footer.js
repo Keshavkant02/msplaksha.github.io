@@ -10,7 +10,7 @@
   var RINGS={benzene:1,cyclohexane:1,pyridine:1,pyrimidine:1,phenol:1,naphthalene:1};
   var PAL;
   function pal(){ var L=(document.documentElement.getAttribute("data-theme")==="light");
-    return L ? {g0:"#5b46d6",g1:"#0c7a52",g2:"#d64f9c",nu:"#4c515c",nuop:0.62}
+    return L ? {g0:"#6b37c9",g1:"#0d7a5c",g2:"#e0533d",nu:"#6a5040",nuop:0.6}
              : {g0:"#7b61ff",g1:"#3ee8b5",g2:"#ff6fd8",nu:"#9aa6ba",nuop:0.26}; }
   function grad(id){ return '<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="'+PAL.g0+'"/><stop offset=".55" stop-color="'+PAL.g1+'"/><stop offset="1" stop-color="'+PAL.g2+'"/></linearGradient></defs>'; }
   function line(x1,y1,x2,y2,st,w,op){ return '<line x1="'+x1.toFixed(2)+'" y1="'+y1.toFixed(2)+'" x2="'+x2.toFixed(2)+'" y2="'+y2.toFixed(2)+'" stroke="'+st+'" stroke-width="'+w+'" opacity="'+op+'" stroke-linecap="round"/>'; }

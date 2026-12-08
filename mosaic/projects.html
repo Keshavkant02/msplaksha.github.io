@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Research | MOSAIC Lab</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=r17c">
   <meta name="description" content="Research themes at MOSAIC Lab: structural bioinformatics and biomolecular dynamics, systems-level multiomics, and machine learning for molecular biology." />
   <meta name="author" content="MOSAIC Lab, Plaksha University" />
   <meta property="og:type" content="website" />
@@ -12,18 +12,19 @@
   <meta property="og:description" content="Research themes at MOSAIC Lab: structural bioinformatics, systems-level multiomics, and machine learning for molecular biology." />
   <meta property="og:url" content="https://msplaksha.github.io/mosaic/projects.html" />
   <meta name="twitter:card" content="summary" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237b61ff'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial,sans-serif' font-size='20' font-weight='bold' text-anchor='middle' fill='white'%3EM%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="media/logo/icon-32.png" type="image/png">
+  <link rel="apple-touch-icon" href="media/logo/icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..700&display=swap"></noscript>
   <script>(function(){try{var r=document.documentElement;if(localStorage.getItem("theme")==="light"){r.setAttribute("data-theme","light");}localStorage.removeItem("motion");}catch(e){}})();</script>
   <script>window.mosaicIsLight=function(el){return document.documentElement.getAttribute("data-theme")==="light"&&!(el&&el.closest&&el.closest(".dark-island"));};</script>
-  <script src="theme-runtime.js" defer></script>
-  <script src="nav-runtime.js" defer></script>
-  <script src="canvas-runtime.js" defer></script>
-  <script src="motion/page-bg.js" defer></script>
-  <script src="motion/card-tilt.js" defer></script>
+  <script src="theme-runtime.js?v=r17c" defer></script>
+  <script src="nav-runtime.js?v=r17c" defer></script>
+  <script src="canvas-runtime.js?v=r17c" defer></script>
+  <script src="motion/page-bg.js?v=r17c" defer></script>
+  <script src="motion/card-tilt.js?v=r17c" defer></script>
   <meta name="theme-color" content="#14161c">
 </head>
 <script>
@@ -58,75 +59,15 @@ document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
 });
 </script>
-<script src="motion/cards.js" defer></script>
-<script src="motion/research-art.js" defer></script>
+<script src="motion/cards.js?v=r17c" defer></script>
+<script src="motion/research-art.js?v=r17c" defer></script>
 <script>document.addEventListener("DOMContentLoaded", function () { document.querySelectorAll("canvas.motion-card[data-art]").forEach(function (cv) { window.MosaicCards.mount(cv, cv.dataset.art); }); });</script>
 <body>
 <div class="container">
 
 <header class="site-header">
   <div class="brand">
-    <a href="index.html" class="logo-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" class="logo-img" aria-label="MOSAIC logo">
-  <defs>
-    <clipPath id="lc"><circle cx="40" cy="40" r="36"/></clipPath>
-    <style>
-      .lt{animation:lt 4s ease-in-out infinite}
-      .lt:nth-child(1){animation-delay:0s}
-      .lt:nth-child(2){animation-delay:.4s}
-      .lt:nth-child(3){animation-delay:.8s}
-      .lt:nth-child(4){animation-delay:1.2s}
-      .lt:nth-child(5){animation-delay:1.6s}
-      .lt:nth-child(6){animation-delay:2s}
-      .lt:nth-child(7){animation-delay:2.4s}
-      .lt:nth-child(8){animation-delay:2.8s}
-      .lt:nth-child(9){animation-delay:.2s}
-      .lt:nth-child(10){animation-delay:.6s}
-      .lt:nth-child(11){animation-delay:1s}
-      .lt:nth-child(12){animation-delay:1.4s}
-      .lt:nth-child(13){animation-delay:1.8s}
-      .lt:nth-child(14){animation-delay:2.2s}
-      .lt:nth-child(15){animation-delay:2.6s}
-      .lt:nth-child(16){animation-delay:3s}
-      @keyframes lt{0%,100%{opacity:.45}50%{opacity:.95}}
-      .flow-ring{animation:spin 18s linear infinite}
-      @keyframes spin{from{transform:rotate(0deg) translate(-40px,-40px)}
-                       to{transform:rotate(360deg) translate(-40px,-40px)}}
-    </style>
-  </defs>
-  <!-- border ring -->
-  <circle cx="40" cy="40" r="36" fill="#0e0e14" stroke="url(#lg1)" stroke-width="1.5"/>
-  <defs>
-    <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#7b61ff"/>
-      <stop offset="50%" stop-color="#ff6fd8"/>
-      <stop offset="100%" stop-color="#3ee8b5"/>
-    </linearGradient>
-  </defs>
-  <!-- mosaic tiles clipped to circle -->
-  <g clip-path="url(#lc)">
-    <rect class="lt" x="4"  y="4"  width="17" height="17" rx="2" fill="#7b61ff"/>
-    <rect class="lt" x="23" y="4"  width="17" height="17" rx="2" fill="#ff6fd8"/>
-    <rect class="lt" x="42" y="4"  width="17" height="17" rx="2" fill="#3ee8b5"/>
-    <rect class="lt" x="61" y="4"  width="17" height="17" rx="2" fill="#7b61ff"/>
-    <rect class="lt" x="4"  y="23" width="17" height="17" rx="2" fill="#3ee8b5"/>
-    <rect class="lt" x="23" y="23" width="17" height="17" rx="2" fill="#7b61ff"/>
-    <rect class="lt" x="42" y="23" width="17" height="17" rx="2" fill="#ff6fd8"/>
-    <rect class="lt" x="61" y="23" width="17" height="17" rx="2" fill="#3ee8b5"/>
-    <rect class="lt" x="4"  y="42" width="17" height="17" rx="2" fill="#ff6fd8"/>
-    <rect class="lt" x="23" y="42" width="17" height="17" rx="2" fill="#3ee8b5"/>
-    <rect class="lt" x="42" y="42" width="17" height="17" rx="2" fill="#7b61ff"/>
-    <rect class="lt" x="61" y="42" width="17" height="17" rx="2" fill="#ff6fd8"/>
-    <rect class="lt" x="4"  y="61" width="17" height="17" rx="2" fill="#7b61ff"/>
-    <rect class="lt" x="23" y="61" width="17" height="17" rx="2" fill="#ff6fd8"/>
-    <rect class="lt" x="42" y="61" width="17" height="17" rx="2" fill="#3ee8b5"/>
-    <rect class="lt" x="61" y="61" width="17" height="17" rx="2" fill="#7b61ff"/>
-  </g>
-  <!-- M letter overlay -->
-  <text x="40" y="52" text-anchor="middle"
-        font-family="Space Grotesk,system-ui,sans-serif"
-        font-size="38" font-weight="900"
-        fill="white" opacity="0.92">M</text>
-</svg></a>
+    <a href="index.html" class="logo-link"><img class="logo-img" src="media/logo/mosaic-tiles-128.webp" srcset="media/logo/mosaic-tiles-128.webp 1x, media/logo/mosaic-tiles-192.webp 2x" width="84" height="84" alt="MOSAIC Lab logo"></a>
     <div class="brand-text">
       <span class="brand-wordmark">M<span class="brand-o">O</span>SAIC</span>
       <p class="brand-sub">Lab &middot; Molecular Omics, Structure &amp; Image Computing</p>
@@ -159,7 +100,7 @@ document.addEventListener("DOMContentLoaded", function () {
   <div class="themes-container">
     
 <div id="structural" class="theme-block reveal">
-  <div class="theme-header" style="border-left: 4px solid var(--accent1); padding-left: 16px;">
+  <div class="theme-header">
     <h3 class="theme-title" style="color:var(--accent1)">Structural Bioinformatics &amp; Biomolecular Dynamics</h3>
     <p class="theme-tagline">Understanding how proteins move, fold, and interact at atomic resolution, using molecular dynamics and structural modeling.</p>
   </div>
@@ -168,7 +109,7 @@ document.addEventListener("DOMContentLoaded", function () {
     
         <div class="theme-project-card reveal">
           <canvas class="dark-island motion-card project-canvas" data-art="bbb" aria-hidden="true"></canvas>
-          <div class="theme-project-inner" style="border-left-color:var(--accent1)">
+          <div class="theme-project-inner">
             <div class="funding-badge">DBT, GoI</div>
             <h4 class="theme-project-title">Decoding the Neurovascular Unit &amp; Blood-Brain Barrier</h4>
             <p class="theme-project-desc">The blood-brain barrier tightly controls what enters the brain. We model how molecular transporters work at this barrier to help design drugs that actually reach their target.</p>
@@ -176,7 +117,7 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
         <div class="theme-project-card reveal">
           <canvas class="dark-island motion-card project-canvas" data-art="cytokine" aria-hidden="true"></canvas>
-          <div class="theme-project-inner" style="border-left-color:var(--accent1)">
+          <div class="theme-project-inner">
             <div class="funding-badge">SERB (ANRF), GoI</div>
             <h4 class="theme-project-title">Structural Cytokine Engineering for Immunotherapeutics</h4>
             <p class="theme-project-desc">Cytokines are signaling proteins that direct immune responses. We measure the physical forces behind cytokine-receptor binding to guide the design of better immunotherapies.</p>
@@ -184,7 +125,7 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
         <div class="theme-project-card reveal">
           <canvas class="dark-island motion-card project-canvas" data-art="allostery" aria-hidden="true"></canvas>
-          <div class="theme-project-inner" style="border-left-color:var(--accent1)">
+          <div class="theme-project-inner">
             <div class="funding-badge">DBT, GoI</div>
             <h4 class="theme-project-title">Allosteric Regulation in Transcriptional Repressors</h4>
             <p class="theme-project-desc">A small molecule binding at one end of a protein can silence gene activity at the other. We study how these long-range signals travel through proteins like DgoR, revealing how bacteria sense and adapt to their environment.</p>
@@ -193,7 +134,7 @@ document.addEventListener("DOMContentLoaded", function () {
   </div>
 </div>
 <div id="ai-therapeutics" class="theme-block reveal">
-  <div class="theme-header" style="border-left: 4px solid var(--accent2); padding-left: 16px;">
+  <div class="theme-header">
     <h3 class="theme-title" style="color:var(--accent2)">AI-Augmented Therapeutics &amp; Peptide Engineering</h3>
     <p class="theme-tagline">Building AI systems that learn the rules behind effective drugs, and can explain those rules to scientists.</p>
   </div>
@@ -202,7 +143,7 @@ document.addEventListener("DOMContentLoaded", function () {
     
         <div class="theme-project-card reveal">
           <canvas class="dark-island motion-card project-canvas" data-art="peptide" aria-hidden="true"></canvas>
-          <div class="theme-project-inner" style="border-left-color:var(--accent2)">
+          <div class="theme-project-inner">
             <div class="funding-badge">Internal</div>
             <h4 class="theme-project-title">Innovating Peptide Discovery through Explainable AI</h4>
             <p class="theme-project-desc">We use explainable AI to discover peptides, small protein fragments, that disrupt disease pathways. The system learns from each experiment and explains its reasoning, producing design rules a biologist can actually use.</p>
@@ -210,7 +151,7 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
         <div class="theme-project-card reveal">
           <canvas class="dark-island motion-card project-canvas" data-art="iron" aria-hidden="true"></canvas>
-          <div class="theme-project-inner" style="border-left-color:var(--accent2)">
+          <div class="theme-project-inner">
             <div class="funding-badge">ICMR, GoI</div>
             <h4 class="theme-project-title">Hepcidin-Targeted Therapeutics for Iron Disorder</h4>
             <p class="theme-project-desc">Hepcidin is a small hormone that controls iron levels in the blood. Too much or too little causes conditions like anemia and iron overload, both common in India. We design molecules that restore this balance.</p>
@@ -219,7 +160,7 @@ document.addEventListener("DOMContentLoaded", function () {
   </div>
 </div>
 <div id="systems-biology" class="theme-block reveal">
-  <div class="theme-header" style="border-left: 4px solid var(--accent3); padding-left: 16px;">
+  <div class="theme-header">
     <h3 class="theme-title" style="color:var(--accent3)">Systems Biology &amp; Multi-Omics Biomarker Discovery</h3>
     <p class="theme-tagline">Combining genomic, transcriptomic, and clinical data to find disease signatures, predict patient risk, and automate diagnostics. Clinical partner: PGIMER, Chandigarh.</p>
   </div>
@@ -228,7 +169,7 @@ document.addEventListener("DOMContentLoaded", function () {
     
         <div class="theme-project-card reveal">
           <canvas class="dark-island motion-card project-canvas" data-art="cardiac" aria-hidden="true"></canvas>
-          <div class="theme-project-inner" style="border-left-color:var(--accent3)">
+          <div class="theme-project-inner">
             <div class="funding-badge">ICMR, GoI</div>
             <h4 class="theme-project-title">Precision Biomarkers in Acute Coronary Syndrome</h4>
             <p class="theme-project-desc">Heart attacks leave molecular traces across DNA, RNA, and proteins. We combine these signals to build a diagnostic panel that predicts coronary artery disease severity more precisely than any single marker alone.</p>
@@ -236,7 +177,7 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
         <div class="theme-project-card reveal">
           <canvas class="dark-island motion-card project-canvas" data-art="network" aria-hidden="true"></canvas>
-          <div class="theme-project-inner" style="border-left-color:var(--accent3)">
+          <div class="theme-project-inner">
             <div class="funding-badge">Plaksha University</div>
             <h4 class="theme-project-title">Rescue Candidates in Amyotrophic Lateral Sclerosis</h4>
             <p class="theme-project-desc">ALS is a fatal motor neuron disease with no cure. We use AI to identify genes that are structurally constrained in ALS, not merely changed in expression, making them stronger candidates for therapeutic rescue.</p>
@@ -244,7 +185,7 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
         <div class="theme-project-card reveal">
           <canvas class="dark-island motion-card project-canvas" data-art="slide" aria-hidden="true"></canvas>
-          <div class="theme-project-inner" style="border-left-color:var(--accent3)">
+          <div class="theme-project-inner">
             <div class="funding-badge">Plaksha University</div>
             <h4 class="theme-project-title">AI-Driven Digital Histopathology: AISAP</h4>
             <p class="theme-project-desc">Diagnosing blood disorders from bone marrow biopsies is slow and often subjective. AISAP automates the analysis of whole-slide images, classifying cell types and flagging abnormalities to standardize and speed up diagnosis.</p>
@@ -252,7 +193,7 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
         <div class="theme-project-card reveal">
           <canvas class="dark-island motion-card project-canvas" data-art="hotspots" aria-hidden="true"></canvas>
-          <div class="theme-project-inner" style="border-left-color:var(--accent3)">
+          <div class="theme-project-inner">
             <div class="funding-badge">Plaksha University</div>
             <h4 class="theme-project-title">Indigenous Oncology Mutation Hotspots</h4>
             <p class="theme-project-desc">Most cancer mutation databases are built from Western populations. We identify and validate variants relevant to Indian genetic backgrounds, starting with familial breast cancer cohorts.</p>
@@ -285,6 +226,6 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="msc-cr">Crafted with AI, maintained by the lab.<span class="msc-sep">&middot;</span><span class="msc-yr">&copy; 2026 MOSAIC Lab</span></div>
   </div>
 </footer>
-<script src="footer.js" defer></script>
+<script src="footer.js?v=r17c" defer></script>
 </body>
 </html>

@@ -25,7 +25,7 @@
   }
 
 
-  function syncChrome() { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = document.documentElement.getAttribute("data-theme") === "light" ? "#f4f7f9" : "#14161c"; }
+  function syncChrome() { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = document.documentElement.getAttribute("data-theme") === "light" ? "#fbeee0" : "#14161c"; }
   function initAll() { initThemeControl(); syncChrome(); new MutationObserver(syncChrome).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); }
 
   if (document.readyState === "loading") {

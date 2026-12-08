@@ -1631,7 +1631,9 @@ a:focus-visible, button:focus-visible{
 .site-menu:popover-open a { display: block; margin: 0; padding: 11px 14px; border-radius: 10px; border: 0; }
 .site-menu:popover-open a::after { display: none; }
 @media (hover: hover) and (pointer: fine) { .site-menu:popover-open a:hover{ background: var(--accent-weak); color: var(--text-primary); } }
-.site-menu:popover-open a[aria-current="page"] { background: var(--accent-weak); color: var(--accent1); box-shadow: inset 3px 0 0 var(--accent1); }
+.site-menu:popover-open a { -webkit-tap-highlight-color: transparent; transition: background-color 120ms ease, color 120ms ease; }
+.site-menu:popover-open a:active { background: var(--accent-weak); }
+.site-menu:popover-open a[aria-current="page"] { background: var(--accent-weak); color: var(--accent1); font-weight: 600; }
 @media (prefers-reduced-motion: no-preference){
   .site-menu {
     transition: opacity .18s var(--ease-out), translate .18s var(--ease-out), display .18s, overlay .18s;
@@ -1733,3 +1735,118 @@ button, [role="button"], .btn, .hm-tab, .menu-button, .theme-toggle, .abstract-t
   --surface:#14161c; --surface-2:#191c23; --card-border:rgba(255,255,255,.08); background:#14161c !important; color:var(--text-primary); color-scheme:dark; border-color:rgba(255,255,255,.06) !important; }
 :root[data-theme="light"] :is(.hm-panel, .bt).dark-island { box-shadow:0 1px 2px rgba(10,12,20,.25), 0 18px 40px -16px rgba(10,12,20,.45) !important; }
 :root[data-theme="light"] .collab-hero.dark-island { background:#0a0c11 !important; }
+
+/* Type pass (8 Dec): the menu and the hero text set like the footer (Inter 500 for links, roomier lines, softer colour) */
+.header-nav a { font-weight: 500; font-size: 15px; letter-spacing: -0.005em; }
+.header-nav a.active-nav { font-weight: 600; }
+.site-menu:popover-open a { font-weight: 500; }
+.brand-sub { font-size: 12.5px; line-height: 1.45; color: var(--text-secondary); }
+.hero-card .lead { font-size: 17.5px; line-height: 1.65; color: var(--text-secondary); max-inline-size: 60ch; text-wrap: pretty; }
+.hero-caps { gap: 10px; }
+.hero-caps li { font-size: 15px; line-height: 1.5; }
+.hero-meta { font-size: 13.5px; font-weight: 500; }
+.hero-meta a { font-weight: 600; }
+
+/* Round 16 (8 Dec): no side stripes on rounded cards (they bent around the corner); accents live in the title colour instead */
+.about-section, .recent-pub-item, .theme-project-inner, .join-hero-section, .update-card-text-only { border-left: 1px solid var(--card-border); }
+.join-why-card { border-top: 1px solid var(--card-border); }
+.join-hero-section { background: linear-gradient(140deg, color-mix(in srgb, var(--accent2) 14%, var(--surface)), var(--surface) 62%); }
+.theme-header { border: 0; padding-left: 0; }
+
+/* Card motion, tightened (picked from prototype r15 "Tight"): the spring alone owns the transform; the lift is a registered property so it eases
+   without smearing the spring; press keeps the tilt; one entrance, no blur */
+@property --lift { syntax:"<length>"; inherits:false; initial-value:0px; }
+@property --mx { syntax:"<percentage>"; inherits:true; initial-value:50%; }
+@property --my { syntax:"<percentage>"; inherits:true; initial-value:50%; }
+.pcard { transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps));
+  transition-property: opacity, translate, --lift, box-shadow, border-color; transition-duration: 420ms, 420ms, 220ms, 220ms, 220ms; transition-timing-function: var(--ease-out); }
+.pcard:active, .bt.pcard:active, .theme-project-card.pcard:active, .member-card.pcard:active, .collab-card.pcard:active, .update-card.pcard:active, .join-role-card.pcard:active {
+  transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps)); transition-duration: 420ms, 420ms, 220ms, 220ms, 220ms; }
+@media (hover: hover) and (pointer: fine) {
+  .pcard.fx-card:hover, .bento .bt.pcard:hover, .join-why-card.pcard:hover { transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps)); --lift: -3px; }
+  .bento .bt:has(a.card-link:hover) { translate: none; }
+  .theme-block.pcard:hover, .about-section.pcard:hover, .join-hero-section.pcard:hover { --lift: 0px; }
+}
+.fx-card.reveal:not(.revealed) { filter: none; }
+.bento .bt { animation: none; }
+.fx-card::before { transition: opacity 220ms ease, --mx 260ms var(--ease-out), --my 260ms var(--ease-out); }
+.a-people:hover .avatars img { margin-left: 0; }
+@media (prefers-reduced-motion: reduce) { .pcard, .pcard:active { transform: none; } }
+
+/* The lab film card (motion/film.js) */
+.v-A .a-film { grid-column: span 12; min-block-size: 0; padding: 0; aspect-ratio: 21/8; }
+.a-film video.teaser { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.a-film .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4,6,14,.85), rgba(4,6,14,.3) 55%, transparent); pointer-events: none; }
+.a-film .over { position: relative; z-index: 1; padding: 28px; justify-content: flex-end; }
+.a-film .kicker { color: #c9cfdc; }
+.a-film h3 { color: #fff; font-size: clamp(20px, 3cqi, 30px); }
+.a-film p { color: #d6dbe6; max-width: 44ch; }
+.a-film .play { all: unset; cursor: pointer; align-self: flex-start; display: inline-flex; gap: 10px; align-items: center; padding: 10px 18px 10px 14px; border-radius: 999px; background: #fff; color: #111; font-weight: 600; font-size: 14px; z-index: 3; transition: scale 160ms var(--ease-out); }
+.a-film .play svg { inline-size: 14px; block-size: 14px; }
+.a-film .play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.a-film .play:active { scale: .97; }
+@media (max-width: 960px) { .v-A .a-film { aspect-ratio: 16/10; } }
+/* The film has burned-in subtitles at the bottom of the frame: the picture sits at the top
+   and the player's controls get their own 64px strip below it, so they never cover a line. */
+dialog.film-dialog { --film-w: min(1100px, 94vw, (100dvh - 104px) * 16 / 9); padding: 0; border: 0; border-radius: 16px; background: #000; inline-size: var(--film-w); max-inline-size: none; max-block-size: none; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+dialog.film-dialog::backdrop { background: rgba(5,6,10,.72); backdrop-filter: blur(3px); }
+dialog.film-dialog video { display: block; inline-size: 100%; block-size: calc(var(--film-w) * 9 / 16 + 64px); object-fit: contain; object-position: top; background: #000; }
+dialog.film-dialog .x { all: unset; position: absolute; top: 10px; right: 10px; z-index: 2; cursor: pointer; inline-size: 34px; block-size: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.6); color: #fff; font-size: 20px; }
+dialog.film-dialog .x:focus-visible { outline: 2px solid #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.film-dialog { transition: opacity 220ms ease, scale 220ms var(--ease-out), overlay 220ms allow-discrete, display 220ms allow-discrete; }
+  dialog.film-dialog:not([open]) { opacity: 0; scale: .97; }
+  @starting-style { dialog.film-dialog[open] { opacity: 0; scale: .97; } }
+}
+
+/* Tile logo in the header */
+.logo-img { width: 84px; height: 84px; border-radius: 14px; }
+@media (max-width: 600px) { .logo-img { width: 64px; height: 64px; border-radius: 11px; } }
+.theme-block, .join-hero-section { position: relative; }
+
+/* Round 17 (8 Dec): light mode is "Golden hour" (picked from prototype r15): a sunrise wash down the page,
+   a sun disc behind the hero, and the dark panels turn warm brown. html:root outweighs the round-12 light rules above. */
+html:root[data-theme="light"] { --bg:#fbeee0; --card:#fff8f0; --surface:#fffaf4; --surface-2:#f8e9d8; --card-border:rgba(130,70,30,.15);
+  --text-primary:#24150c; --text-secondary:#47301f; --text-muted:#6e5444; --accent1:#6b37c9; --accent1-fill:#6b37c9; --accent2:#0d7a5c; --accent3:#c0392b;
+  --accent-weak:rgba(230,120,60,.12); --accent-grad:linear-gradient(135deg,#6b37c9,#e0533d 50%,#f2a33a);
+  --shadow-1:0 4px 16px rgba(130,70,30,.10);
+  --elev-1:0 1px 0 rgba(130,70,30,.05), 0 16px 36px -14px rgba(200,100,40,.26); --elev-hover:0 2px 4px rgba(130,70,30,.08), 0 26px 52px -16px rgba(230,110,40,.38); }
+html:root[data-theme="light"] body { background-color:var(--bg);
+  background-image: radial-gradient(520px 520px at 82% 120px, rgba(255,186,90,.55), rgba(255,140,80,.18) 45%, transparent 70%), linear-gradient(180deg, #ffe3c4 0, #fbeee0 900px, #f6efe8 100%); }
+html:root[data-theme="light"] .dark-island { --bg:#22140d; --card:#2a1910; --surface:#2a1910 !important; --surface-2:#341f14; background:#2a1910 !important; }
+
+/* Cards are "Calm" (picked from prototype r15): they lift and catch the light, but no longer tilt */
+.pcard, .pcard:active, .bt.pcard:active, .theme-project-card.pcard:active, .member-card.pcard:active, .collab-card.pcard:active, .update-card.pcard:active, .join-role-card.pcard:active { transform: translateY(var(--lift)) scale(var(--ps)); }
+@media (hover: hover) and (pointer: fine) {
+  .pcard.fx-card:hover, .bento .bt.pcard:hover, .join-why-card.pcard:hover { transform: translateY(var(--lift)) scale(var(--ps)); --lift: -2px; }
+  .theme-block.pcard:hover, .about-section.pcard:hover, .join-hero-section.pcard:hover { --lift: 0px; }
+  .fx-card:hover::before { opacity: .5; }
+}
+@media (prefers-reduced-motion: reduce) { .pcard, .pcard:active, .pcard.fx-card:hover { transform: none; } }
+
+/* Round 17 follow-ups */
+/* collaboration cards lose the last curved top stripe; the accent stays in the title underline */
+.collab-card { border-top: 1px solid var(--card-border); }
+/* the network drawing ran through the banner text: a scrim from the lower left keeps the words on a calm dark ground */
+.collab-hero.dark-island::after { background:
+  radial-gradient(120% 140% at 0% 100%, rgba(10,12,17,.88) 0%, rgba(10,12,17,.70) 38%, rgba(10,12,17,0) 72%),
+  linear-gradient(180deg, rgba(10,12,17,.10) 0%, rgba(10,12,17,.40) 100%); }
+/* the footer matches the warm paper instead of the old cool grey */
+html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c; --msc-tx2:#47301f; --msc-mut:#6a5040; --msc-line:rgba(130,70,30,.15);
+  --msc-grad:linear-gradient(90deg,#6b37c9,#e0533d 50%,#f2a33a); border-top-color: rgba(130,70,30,.15); }
+
+/* Hero logo (picked from prototype r15, logo 3): the 16 tiles fly in once, then a slow ripple every 9 s while on screen,
+   and a small tilt under the pointer. motion/hero-logo.js builds the tiles; without it the whole logo shows as one image. */
+.hero-logo { --s:120px; display:grid; grid-template-columns:repeat(4,1fr); inline-size:var(--s); block-size:var(--s); margin-block-end:16px;
+  border-radius:12px; background:url(media/logo/mosaic-tiles-800.webp) 0 0/100% 100%; transform: perspective(500px) rotateX(var(--lx,0deg)) rotateY(var(--ly,0deg)); transition: transform 400ms var(--ease-out); }
+.hero-logo.tiled { background:none; }
+.hero-logo i { background:url(media/logo/mosaic-tiles-800.webp) 0 0/400% 400%; background-position:var(--bx) var(--by); }
+.hero-logo i:nth-child(1) { border-start-start-radius:12px; } .hero-logo i:nth-child(4) { border-start-end-radius:12px; }
+.hero-logo i:nth-child(13) { border-end-start-radius:12px; } .hero-logo i:nth-child(16) { border-end-end-radius:12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-logo i { transition: translate 900ms var(--ease-out), rotate 900ms var(--ease-out), opacity 500ms ease, scale 900ms var(--ease-out); transition-delay: calc(var(--d) * 1ms); }
+  .hero-logo.tiled:not(.in) i { translate:var(--ox) var(--oy); rotate:var(--or); opacity:0; scale:.7; }
+  .hero-logo.live i { animation: hero-logo-rip 9s ease-in-out infinite; animation-delay: calc(1200ms + var(--w) * 90ms); }
+  @keyframes hero-logo-rip { 0%, 86%, 100% { scale:1; filter:none; } 91% { scale:1.08; filter:brightness(1.18); } }
+}
+@media (max-width: 600px) { .hero-logo { --s:88px; margin-block-end:12px; } }

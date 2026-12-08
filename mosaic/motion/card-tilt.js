@@ -1,9 +1,9 @@
-/* MOSAIC cards, on every page: spring-driven tilt and press on compact cards, and the pointer position for the card light and edge (styles.css).
+/* MOSAIC cards, on every page: a spring-driven press, and the pointer position for the card light and edge (styles.css). Cards do not tilt ("Calm").
    The spring only runs while a card moves, so idle cards cost nothing. */
 (function () {
   "use strict";
-  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  var cards = document.querySelectorAll(".bt, .theme-project-card, .member-card, .alumni-card, .pi-banner, .collab-card, .join-why-card, .join-role-card, .update-card, .pub-item");
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cards = document.querySelectorAll(".bt, .theme-project-card, .member-card, .alumni-card, .pi-banner, .collab-card, .join-why-card, .join-role-card, .update-card, .pub-item, .theme-block, .join-hero-section, .about-section");
   cards.forEach(function (el) {
     el.classList.add("pcard"); if (!el.classList.contains("bt")) el.classList.add("fx-card");
     var st = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, p: 1, vp: 0, tp: 1, run: false, last: 0 };
@@ -22,9 +22,8 @@
     el.addEventListener("pointermove", function (e) {
       var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       el.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
-      if (!reduced && fine && r.width < 560) { st.tx = (0.5 - y) * 5; st.ty = (x - 0.5) * 6; kick(); }
     });
-    el.addEventListener("pointerleave", function () { st.tx = 0; st.ty = 0; st.tp = 1; if (!reduced) kick(); });
+    el.addEventListener("pointerleave", function () { st.tx = 0; st.ty = 0; st.tp = 1; el.style.setProperty("--mx", "50%"); el.style.setProperty("--my", "50%"); if (!reduced) kick(); });
     el.addEventListener("pointerdown", function () { if (reduced) return; st.tp = 0.985; kick(); });
     el.addEventListener("pointerup", function () { st.tp = 1; kick(); });
   });
@@ -32,15 +31,14 @@
     var to = parseInt(b.dataset.to || b.textContent, 10); b.dataset.to = to; if (reduced) { b.textContent = to; return; }
     var t0 = performance.now(); (function step(now) { var f = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - f, 3); b.textContent = Math.round(to * e); if (f < 1) requestAnimationFrame(step); })(t0);
   }
-  var away = new WeakMap();
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
-      var el = e.target, now = performance.now();
+      var el = e.target;
       if (e.isIntersecting) {
-        if (away.has(el) && now - away.get(el) < 4000) return;
+        if (el.dataset.seen) return; el.dataset.seen = "1";
         el.classList.remove("moment"); void el.offsetWidth; el.classList.add("moment");
         el.querySelectorAll(".stat b").forEach(countUp);
-      } else away.set(el, now);
+      }
     });
   }, { threshold: 0.35 });
   cards.forEach(function (el) { io.observe(el); });

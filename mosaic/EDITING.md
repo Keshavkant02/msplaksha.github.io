@@ -4,7 +4,9 @@ Every page is a plain HTML file. To change something, open the page, copy the bl
 
 You never need to open `motion/` or `vendor/` to change content. Those folders hold the animations and the component library.
 
-To check a change before pushing, run `python -m http.server 8000` in this folder and open http://localhost:8000.
+To check a change before pushing, run `python -m http.server 8000` in this folder and open http://localhost:8000. If a page looks unchanged, press Ctrl + Shift + R on it: browsers keep old copies.
+
+If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end of its links on all 8 pages (for example `?v=r17c` to `?v=r18`). Find and replace across the pages does it in one go. Without this, people who visited before keep seeing the old look.
 
 ## Photos
 
@@ -74,3 +76,9 @@ Change the text freely, but keep the `data-...` labels.
 - Each Genomics story belongs to a variant (`data-variant="c.181T>G"`). Its sequence and positions are fixed in `motion/genome.js`, so if you change a number in the words, make sure it is still true.
 
 The tab names (Structure, Genomics, Imaging) and their small lines (`data-sub`) are on the tabs, just above the template.
+
+## The lab film and the logo
+
+- The film card on the home page plays a short silent loop (`media/lab-film-teaser.mp4`); "Watch the film" opens `media/lab-film-720.mp4`, which is only downloaded when someone presses it. The still image is `media/lab-film-poster.jpg`.
+- To use a new cut of the film, replace those files with new ones of the same names, keeping the film at 720p and under about 15 MB. Update the length ("2:42") in the card in `index.html`.
+- The logo is `media/logo/mosaic-tiles-*.webp` (header and home hero) plus the tab icons `icon-32.png` and `icon-180.png`.
