@@ -6,9 +6,6 @@
   // One shared frame loop for every ambient canvas: 30 fps (20 on phones), paused by the site-wide motion toggle.
   var PHONE = !!(window.matchMedia && window.matchMedia("(max-width: 760px)").matches);
   var BASE_MS = PHONE ? 50 : 1000 / 30, queue = new Map(), nextId = 1e6, loopId = 0, last = 0, paused = false, FRAME_MS = BASE_MS;
-  // While the pointer is on a canvas the loop runs at the display's rate, so the scene answers the mouse at once.
-  var boosts = 0;
-  function boost(on) { boosts = Math.max(0, boosts + (on ? 1 : -1)); FRAME_MS = boosts && !PHONE ? 1000 / 60 : BASE_MS; }
   // One frame spends at most ~9 ms on canvases; the rest draw on the next display frame, so input is never stuck behind them.
   var carry = null;
 
@@ -183,6 +180,6 @@
   if (document.readyState === "complete") afterLoad();
   else window.addEventListener("load", afterLoad, { once: true });
 
-  window.MosaicCanvasRuntime = { mountAll: mountAll, mount: mount, raf: raf, caf: caf, setPaused: setPaused, boost: boost };
+  window.MosaicCanvasRuntime = { mountAll: mountAll, mount: mount, raf: raf, caf: caf, setPaused: setPaused };
   setPaused(document.documentElement.getAttribute("data-motion") === "paused");
 })(window, document);

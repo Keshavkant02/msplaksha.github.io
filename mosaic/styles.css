@@ -1098,18 +1098,11 @@ h1,h2,h3,h4 {
 }
 /* Cards site-wide carry the home bento motion (motion/card-tilt.js adds .pcard and .fx-card): a light that follows the pointer,
    an edge that lights near it, a spring tilt and press on compact cards, and a soft arrival. */
-.pcard { --mx:50%; --my:50%; --rx:0deg; --ry:0deg; --ps:1; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps)); }
+.pcard { --rx:0deg; --ry:0deg; --ps:1; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps)); }
 @media (prefers-reduced-motion: reduce) { .pcard { transform:none; } }
 .fx-card { isolation:isolate; }
-.fx-card::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity 220ms ease;
-  background:radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent1) 13%, transparent), transparent 62%); }
-.fx-card::after { content:""; position:absolute; inset:0; z-index:5; border-radius:inherit; pointer-events:none; padding:1px; opacity:0; transition:opacity 220ms ease;
-  background:radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent1) 70%, transparent), transparent 70%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
-@media (hover: hover) and (pointer: fine) { .fx-card:hover::before, .fx-card:hover::after { opacity:1; } }
 /* project cards are covered by their canvas and body, so their light sits over the content (it is faint and ignores the pointer) */
 .theme-project-card { border-radius: var(--card-radius); }
-.theme-project-card.fx-card::before { z-index: 3; }
 /* the lift the cards already had, combined with the tilt */
 @media (hover: hover) and (pointer: fine) { .pcard.fx-card:hover { transform: perspective(900px) translateY(-3px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps)); } }
 .fx-card.reveal { transition-property: opacity, translate, transform, box-shadow, filter; transition-duration: 420ms, 520ms, 160ms, 180ms, 420ms; }
@@ -1756,8 +1749,10 @@ button, [role="button"], .btn, .hm-tab, .menu-button, .theme-toggle, .abstract-t
 /* Card motion, tightened (picked from prototype r15 "Tight"): the spring alone owns the transform; the lift is a registered property so it eases
    without smearing the spring; press keeps the tilt; one entrance, no blur */
 @property --lift { syntax:"<length>"; inherits:false; initial-value:0px; }
-@property --mx { syntax:"<percentage>"; inherits:true; initial-value:50%; }
-@property --my { syntax:"<percentage>"; inherits:true; initial-value:50%; }
+/* The tilt changes on every mouse move. It does not inherit, so only the card restyles, not everything inside it. */
+@property --rx { syntax:"<angle>"; inherits:false; initial-value:0deg; }
+@property --ry { syntax:"<angle>"; inherits:false; initial-value:0deg; }
+@property --ps { syntax:"<number>"; inherits:false; initial-value:1; }
 .pcard { transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps));
   transition-property: opacity, translate, --lift, box-shadow, border-color; transition-duration: 420ms, 420ms, 140ms, 180ms, 180ms; transition-timing-function: var(--ease-out); }
 .pcard:active, .bt.pcard:active, .theme-project-card.pcard:active, .member-card.pcard:active, .collab-card.pcard:active, .update-card.pcard:active, .join-role-card.pcard:active {
@@ -1769,7 +1764,6 @@ button, [role="button"], .btn, .hm-tab, .menu-button, .theme-toggle, .abstract-t
 }
 .fx-card.reveal:not(.revealed) { filter: none; }
 .bento .bt { animation: none; }
-.fx-card::before { transition: opacity 220ms ease; }
 .a-people:hover .avatars img { margin-left: 0; }
 @media (prefers-reduced-motion: reduce) { .pcard, .pcard:active { transform: none; } }
 
@@ -2042,7 +2036,18 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
   @keyframes logo-breeze { 0%, 100% { transform:none; } 20% { transform:rotate(17deg); } 44% { transform:rotate(-9deg); } 66% { transform:rotate(4deg); } 85% { transform:rotate(-1.5deg); } }
 }
 
-/* Hover answers at once: the card light sits under the pointer with no trailing ease, and it fades in quickly (out slowly). */
+/* Card light. Two fixed glows that card-tilt.js slides under the pointer with a transform, so moving the mouse repaints nothing:
+   a soft wash under the content and a bright rim (the glow seen through a 1px ring mask). They fade in fast and out slowly. */
+.pcard > :is(.fx-soft, .fx-edge) { position:absolute; inset:0; z-index:-1; border-radius:inherit; overflow:hidden; pointer-events:none; opacity:0; transition:opacity 220ms ease; }
+.pcard > .fx-edge { z-index:5; padding:1px; -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+.theme-project-card > .fx-soft { z-index:3; }
+.pcard > :is(.fx-soft, .fx-edge) > i { position:absolute; inset-block-start:0; inset-inline-start:0; translate:-50% -50%; border-radius:50%; will-change:transform; }
+.pcard > .fx-soft > i { inline-size:840px; block-size:840px; background:radial-gradient(closest-side, color-mix(in srgb, var(--accent1) 13%, transparent), transparent 62%); }
+.pcard > .fx-edge > i { inline-size:520px; block-size:520px; background:radial-gradient(closest-side, color-mix(in srgb, var(--accent1) 70%, transparent), transparent 70%); }
 @media (hover: hover) and (pointer: fine) {
-  :is(.fx-card, .home-fx .bento .bt):hover::before, :is(.fx-card, .home-fx .bento .bt):hover::after { transition-duration: 80ms; }
+  .pcard:hover > :is(.fx-soft, .fx-edge) { opacity:1; transition-duration:80ms; }
+  .pcard:not(:has(canvas)):hover { will-change:transform; }
 }
+/* Cards with a live drawing only lift: a 3D tilt made the graphics card re-render the whole card on every frame of its drawing,
+   and that dropped frames while the pointer moved over them. */
+:is(.pcard, .pcard.fx-card, .bento .bt.pcard):has(canvas), :is(.pcard, .pcard.fx-card, .bento .bt.pcard):has(canvas):is(:hover, :active) { transform:translateY(var(--lift)) scale(var(--ps)); }

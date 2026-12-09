@@ -10,7 +10,7 @@
   if (!red) { cards.forEach(c => c.setAttribute("data-pre", "")); const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target);
     const row = cards.filter(c => c.hasAttribute("data-pre") && Math.abs(c.getBoundingClientRect().top - e.target.getBoundingClientRect().top) < 40);
     row.forEach((c, i) => setTimeout(() => c.removeAttribute("data-pre"), i * 60)); }), { rootMargin: "0px 0px 200% 0px" }); cards.forEach(c => io.observe(c)); }
-  // the light that follows the pointer is set by card-tilt.js (--mx/--my are registered as percentages, so px values would be dropped)
+  // the light that follows the pointer is set by card-tilt.js
 
   // stats
   const dest = { members: "members.html", publications: "publications.html", "research themes": "projects.html", "clinical & academic partners": "collaborations.html" };

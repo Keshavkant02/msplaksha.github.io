@@ -453,11 +453,11 @@
     var gap = matchMedia("(max-width: 700px)").matches ? 47 : 31;
     var tx = -1, ty = -1, inside = false, linger = 0, down = false, vx = 0, vy = 0, rip = [];
     function fit() { var r = cv.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.max(1, Math.round(W * d)); cv.height = Math.max(1, Math.round(H * d)); ctx.setTransform(d, 0, 0, d, 0, 0); }
-    // the pointer arrives on a spring (feels weighted); a touch keeps the scene "hovered" briefly so phones get the same reactions
+    // the pointer arrives on a stiff spring (weighted, but it keeps up at 30 fps); a touch keeps the scene "hovered" briefly so phones get the same reactions
     function follow(dt) {
       var active = inside || performance.now() < linger;
       if (!active) { s.hover = false; } else if (!s.hover) { s.hover = true; s.mx = tx; s.my = ty; vx = vy = 0; }
-      else { var w = 22, n = Math.ceil(dt / 0.008), h = dt / n; for (var i = 0; i < n; i++) { vx += (w * w * (tx - s.mx) - 2 * w * vx) * h; vy += (w * w * (ty - s.my) - 2 * w * vy) * h; s.mx += vx * h; s.my += vy * h; } }
+      else { var w = 40, n = Math.ceil(dt / 0.008), h = dt / n; for (var i = 0; i < n; i++) { vx += (w * w * (tx - s.mx) - 2 * w * vx) * h; vy += (w * w * (ty - s.my) - 2 * w * vy) * h; s.mx += vx * h; s.my += vy * h; } }
       s.press += ((down ? 1 : 0) - s.press) * Math.min(1, dt * (down ? 20 : 8));
     }
     function ripples(now, P) {
@@ -465,13 +465,13 @@
         ctx.strokeStyle = rgba(P.gold, 0.4 * (1 - a)); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(r.x, r.y, 4 + e * 22, 0, TAU); ctx.stroke(); return true; });
     }
     function draw(now, dt) { window.mosaicCanvasNow = cv; var t = (now - t0) / 1000, P = pal(); s.it = t - s.introT; if (!W) fit(); follow(dt); ctx.clearRect(0, 0, W, H); A(s, ctx, W, H, t, dt, P); ripples(now, P); }
-    function frame(now) { id = 0; if (!on) return; if (now - last > (hovering ? 12 : gap)) { var dt = Math.min(0.1, (now - (last || now)) / 1000) || 0.03; last = now; draw(now, dt); } id = raf(frame); }
+    function frame(now) { id = 0; if (!on) return; if (now - last > gap) { var dt = Math.min(0.1, (now - (last || now)) / 1000) || 0.03; last = now; draw(now, dt); } id = raf(frame); }
     // the canvas box is measured once per hover (and again after a scroll), never between another script's style writes
-    var box = null, boxGen = -1, hovering = false;
+    var box = null, boxGen = -1;
     function at(e) { if (!box || boxGen !== scrollGen) { box = cv.getBoundingClientRect(); boxGen = scrollGen; } var r = box; tx = e.clientX - r.left; ty = e.clientY - r.top; return tx >= 0 && tx <= r.width && ty >= -20 && ty <= r.height + 20; }
     host.addEventListener("pointermove", function (e) { inside = at(e); if (e.pointerType !== "mouse") linger = performance.now() + 2500; });
-    host.addEventListener("pointerenter", function (e) { box = null; if (e.pointerType === "mouse" && !hovering && window.MosaicCanvasRuntime && window.MosaicCanvasRuntime.boost) { hovering = true; window.MosaicCanvasRuntime.boost(true); } });
-    host.addEventListener("pointerleave", function () { inside = false; if (hovering) { hovering = false; window.MosaicCanvasRuntime.boost(false); } });
+    host.addEventListener("pointerenter", function () { box = null; });
+    host.addEventListener("pointerleave", function () { inside = false; });
     host.addEventListener("pointerdown", function (e) { var hit = at(e); down = true; if (e.pointerType !== "mouse") { inside = hit; linger = performance.now() + 2500; }
       if (hit && ty >= 0 && ty <= H) { s.taps = (s.taps || 0) + 1; s.tapX = tx; s.tapY = ty; }
       if (hit && ty >= 0 && ty <= H && !s.noRipple) rip.push({ x: tx, y: ty, t: performance.now() }); });
