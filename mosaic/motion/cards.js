@@ -6,6 +6,7 @@
   var paused = function () { return document.documentElement.getAttribute("data-motion") === "paused"; };
   var reduced = function () { return matchMedia("(prefers-reduced-motion: reduce)").matches; };
   var raf = function (cb) { return window.MosaicCanvasRuntime ? window.MosaicCanvasRuntime.raf(cb) : requestAnimationFrame(cb); };
+  var scrollGen = 0; addEventListener("scroll", function () { scrollGen++; }, { passive: true, capture: true }); addEventListener("resize", function () { scrollGen++; });
 
   function pal() {
     return light() ? {
@@ -48,7 +49,24 @@
   function blobAt(c, seed, n, x, y, R, col, lw, P, alpha, sx, sy) {
     var L = lump(seed, n, 1); group(c, L.map(function (p) { return [x + p[0] * R * (sx || 1), y + p[1] * R * (sy || 1), p[2] * R * 0.62]; }), col, lw, P, alpha);
   }
-  function txt(c, s, x, y, size, col, align, weight) { c.font = (weight || 600) + " " + size + "px Inter, system-ui, sans-serif"; c.textAlign = align || "left"; c.fillStyle = col; c.fillText(s, x, y); c.textAlign = "left"; }
+  // Text is drawn once into a small off-page canvas and stamped from then on. Setting a font on a canvas that is on the page
+  // makes the browser bring the page's styles up to date first, and the card tilt changes them on every mouse move, so each
+  // label used to cost a full style pass (~2.5 ms). Off-page canvases have no page styles to wait for.
+  var TXT = new Map(), TXT_DPR = Math.min(2, window.devicePixelRatio || 1), MEASURE = document.createElement("canvas").getContext("2d");
+  function measure(s, font) { if (MEASURE.font !== font) MEASURE.font = font; return MEASURE.measureText(s).width; }
+  function txt(c, s, x, y, size, col, align, weight, family) {
+    var key = s + "|" + size + "|" + (weight || 600) + "|" + col + "|" + (family || ""), sp = TXT.get(key);
+    if (!sp) {
+      if (TXT.size > 600) TXT.clear();
+      var font = (weight || 600) + " " + size + "px " + (family || "Inter, system-ui, sans-serif"), m = document.createElement("canvas").getContext("2d");
+      m.font = font; var w = Math.ceil(m.measureText(s).width) + 4, h = Math.ceil(size * 1.6) + 4;
+      m.canvas.width = w * TXT_DPR; m.canvas.height = h * TXT_DPR; m.scale(TXT_DPR, TXT_DPR); m.font = font; m.fillStyle = col; m.textBaseline = "alphabetic"; m.fillText(s, 2, Math.ceil(size * 1.15) + 2);
+      sp = { cv: m.canvas, w: w, h: h, base: Math.ceil(size * 1.15) + 2, ready: document.fonts ? document.fonts.check(font) : true }; TXT.set(key, sp);
+    }
+    var dx = align === "center" ? -(sp.w - 4) / 2 : align === "right" ? -(sp.w - 4) : 0;
+    c.drawImage(sp.cv, x + dx - 2, y - sp.base, sp.w, sp.h);
+  }
+  if (document.fonts) document.fonts.ready.then(function () { TXT.clear(); });
   function lipids(c, P, x0, x1, y, sc, t, lw, up) { // one leaflet row: heads + tails pointing away (up=true: tails go down)
     var sp = 7 * sc, hr = 2.6 * sc;
     c.beginPath();
@@ -301,7 +319,7 @@
   function baseCol(b, P) { var L = light(); return { A: L ? [46, 150, 80] : [84, 200, 120], C: L ? [52, 104, 210] : [96, 150, 255], G: L ? [214, 130, 10] : [250, 170, 50], T: L ? [210, 50, 60] : [250, 90, 100] }[b]; }
   function tile(c, x, y, w, h, col, letter, alpha, P) {
     c.globalAlpha = alpha == null ? 1 : alpha; c.fillStyle = rgb(col); c.beginPath(); if (w > 1 && h > 0) { c.roundRect(x + 0.5, y, w - 1, h, Math.min(3, w / 4)); c.fill(); }
-    if (letter && w >= 9) { c.fillStyle = "rgba(255,255,255,.95)"; c.font = "800 " + Math.min(11, w * 0.62).toFixed(1) + "px ui-monospace, Consolas, monospace"; c.textAlign = "center"; c.fillText(letter, x + w / 2, y + h / 2 + Math.min(11, w * 0.62) * 0.36); c.textAlign = "left"; }
+    if (letter && w >= 9) { var fz = Math.round(Math.min(11, w * 0.62) * 2) / 2; txt(c, letter, x + w / 2, y + h / 2 + fz * 0.36, fz, "rgba(255,255,255,.95)", "center", 800, "ui-monospace, Consolas, monospace"); }
     c.globalAlpha = 1;
   }
   function ideogram(c, P, x0, wd, y, band, z, label) {
@@ -447,10 +465,13 @@
         ctx.strokeStyle = rgba(P.gold, 0.4 * (1 - a)); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(r.x, r.y, 4 + e * 22, 0, TAU); ctx.stroke(); return true; });
     }
     function draw(now, dt) { window.mosaicCanvasNow = cv; var t = (now - t0) / 1000, P = pal(); s.it = t - s.introT; if (!W) fit(); follow(dt); ctx.clearRect(0, 0, W, H); A(s, ctx, W, H, t, dt, P); ripples(now, P); }
-    function frame(now) { id = 0; if (!on) return; if (now - last > gap) { var dt = Math.min(0.1, (now - (last || now)) / 1000) || 0.03; last = now; draw(now, dt); } id = raf(frame); }
-    function at(e) { var r = cv.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; return tx >= 0 && tx <= r.width && ty >= -20 && ty <= r.height + 20; }
+    function frame(now) { id = 0; if (!on) return; if (now - last > (hovering ? 12 : gap)) { var dt = Math.min(0.1, (now - (last || now)) / 1000) || 0.03; last = now; draw(now, dt); } id = raf(frame); }
+    // the canvas box is measured once per hover (and again after a scroll), never between another script's style writes
+    var box = null, boxGen = -1, hovering = false;
+    function at(e) { if (!box || boxGen !== scrollGen) { box = cv.getBoundingClientRect(); boxGen = scrollGen; } var r = box; tx = e.clientX - r.left; ty = e.clientY - r.top; return tx >= 0 && tx <= r.width && ty >= -20 && ty <= r.height + 20; }
     host.addEventListener("pointermove", function (e) { inside = at(e); if (e.pointerType !== "mouse") linger = performance.now() + 2500; });
-    host.addEventListener("pointerleave", function () { inside = false; });
+    host.addEventListener("pointerenter", function (e) { box = null; if (e.pointerType === "mouse" && !hovering && window.MosaicCanvasRuntime && window.MosaicCanvasRuntime.boost) { hovering = true; window.MosaicCanvasRuntime.boost(true); } });
+    host.addEventListener("pointerleave", function () { inside = false; if (hovering) { hovering = false; window.MosaicCanvasRuntime.boost(false); } });
     host.addEventListener("pointerdown", function (e) { var hit = at(e); down = true; if (e.pointerType !== "mouse") { inside = hit; linger = performance.now() + 2500; }
       if (hit && ty >= 0 && ty <= H) { s.taps = (s.taps || 0) + 1; s.tapX = tx; s.tapY = ty; }
       if (hit && ty >= 0 && ty <= H && !s.noRipple) rip.push({ x: tx, y: ty, t: performance.now() }); });
@@ -465,5 +486,5 @@
       else { on = false; awayAt = now; }
     }); }, { rootMargin: "25% 0px" }).observe(cv);
   }
-  window.MosaicCards = { mount: mount, pal: pal, lib: { rgb: rgb, rgba: rgba, mix: mix, clamp: clamp, ease: ease, rng: rng, ball: ball, txt: txt, group: group, blobAt: blobAt, lipids: lipids, along: along, tile: tile, ideogram: ideogram, wedge: wedge, geneModel: geneModel, baseCol: baseCol, light: light } };
+  window.MosaicCards = { mount: mount, pal: pal, lib: { measure: measure, rgb: rgb, rgba: rgba, mix: mix, clamp: clamp, ease: ease, rng: rng, ball: ball, txt: txt, group: group, blobAt: blobAt, lipids: lipids, along: along, tile: tile, ideogram: ideogram, wedge: wedge, geneModel: geneModel, baseCol: baseCol, light: light } };
 })();

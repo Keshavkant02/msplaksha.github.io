@@ -7,7 +7,7 @@
     txt = K.txt, group = K.group, blobAt = K.blobAt, lipids = K.lipids;
   function hash(n) { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; }
   function unit(W, H) { return Math.min(W / 334, H / 110); }
-  function hint(c, s, P, msg, H, y) { if (!s.hover) return; y = y || H - 7; c.font = "700 9.5px Inter, system-ui, sans-serif"; var w = c.measureText(msg).width;
+  function hint(c, s, P, msg, H, y) { if (!s.hover) return; y = y || H - 7; var w = window.MosaicCards.lib.measure(msg, "700 9.5px Inter, system-ui, sans-serif");
     c.fillStyle = rgba(P.bg, 0.85); c.beginPath(); c.roundRect(3, y - 11, w + 10, 15, 4); c.fill(); txt(c, msg, 8, y, 9.5, rgb(P.gold), "left", 700); }
   function bilayer(c, P, x0, x1, yTop, u, t, lw) { lipids(c, P, x0, x1, yTop, u, t, lw, true); lipids(c, P, x0, x1, yTop + 22 * u, u, t + 1, lw, false); }
 

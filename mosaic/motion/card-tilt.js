@@ -3,6 +3,7 @@
    The spring only runs while a card moves, so idle cards cost nothing. */
 (function () {
   "use strict";
+  var scrollGen = 0; addEventListener("scroll", function () { scrollGen++; }, { passive: true, capture: true }); addEventListener("resize", function () { scrollGen++; });
   var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   var cards = document.querySelectorAll(".bt, .theme-project-card, .member-card, .alumni-card, .pi-banner, .collab-card, .join-why-card, .join-role-card, .update-card, .pub-item, .theme-block, .join-hero-section, .about-section");
   cards.forEach(function (el) {
@@ -12,7 +13,7 @@
       var dt = Math.min(0.05, (now - (st.last || now)) / 1000) || 0.016; st.last = now;
       var n = Math.ceil(dt / 0.008), h = dt / n;
       for (var i = 0; i < n; i++) {
-        st.vx += (180 * (st.tx - st.x) - 16 * st.vx) * h; st.vy += (180 * (st.ty - st.y) - 16 * st.vy) * h; st.x += st.vx * h; st.y += st.vy * h;
+        st.vx += (420 * (st.tx - st.x) - 30 * st.vx) * h; st.vy += (420 * (st.ty - st.y) - 30 * st.vy) * h; st.x += st.vx * h; st.y += st.vy * h;
         st.vp += (900 * (st.tp - st.p) - 42 * st.vp) * h; st.p += st.vp * h;
       }
       el.style.setProperty("--rx", st.x.toFixed(3) + "deg"); el.style.setProperty("--ry", st.y.toFixed(3) + "deg"); el.style.setProperty("--ps", st.p.toFixed(4));
@@ -20,8 +21,12 @@
       if (still) { st.run = false; st.last = 0; } else requestAnimationFrame(tick);
     }
     function kick() { if (!st.run) { st.run = true; requestAnimationFrame(tick); } }
+    // the card box is measured once per hover (and after a scroll): measuring on every move forced a layout, and the tilt itself skewed it
+    var box = null, boxGen = -1;
+    el.addEventListener("pointerenter", function () { box = null; });
     el.addEventListener("pointermove", function (e) {
-      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      if (!box || boxGen !== scrollGen) { box = el.getBoundingClientRect(); boxGen = scrollGen; }
+      var r = box, x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       el.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
       if (!reduced && fine) { var k = Math.max(0.25, Math.min(1, 420 / r.width)); st.tx = (0.5 - y) * 6 * k; st.ty = (x - 0.5) * 7 * k; kick(); }
     });

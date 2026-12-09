@@ -31,7 +31,7 @@
 .hm-say .ion.gaba { inline-size:16px; block-size:6px; border-radius:3px; background:linear-gradient(90deg, #6e96ff 0 22%, #ffb646 22% 78%, #ff6e64 78%); vertical-align:1px; }
 [data-theme="light"] .hm-say .ion.na { background:#8464ec; } [data-theme="light"] .hm-say .ion.cl { background:#28aa64; }
 html.home-fx .bento .bt { animation:none; }
-.home-fx .bento .bt { position:relative; isolation:isolate; transition:transform 160ms cubic-bezier(.23,1,.32,1), opacity 420ms cubic-bezier(.23,1,.32,1), translate 520ms cubic-bezier(.23,1,.32,1), filter 420ms ease; }
+.home-fx .bento .bt { position:relative; isolation:isolate; transition:--lift 140ms cubic-bezier(.23,1,.32,1), opacity 420ms cubic-bezier(.23,1,.32,1), translate 520ms cubic-bezier(.23,1,.32,1), box-shadow 180ms ease, border-color 180ms ease; }
 .home-fx .bento .bt[data-pre] { opacity:0; translate:0 14px; }
 .home-fx .bento .bt::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity 220ms ease;
   background:radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent1) 13%, transparent), transparent 62%); }

@@ -5,7 +5,12 @@
 
   // One shared frame loop for every ambient canvas: 30 fps (20 on phones), paused by the site-wide motion toggle.
   var PHONE = !!(window.matchMedia && window.matchMedia("(max-width: 760px)").matches);
-  var queue = new Map(), nextId = 1e6, loopId = 0, last = 0, paused = false, FRAME_MS = PHONE ? 50 : 1000 / 30;
+  var BASE_MS = PHONE ? 50 : 1000 / 30, queue = new Map(), nextId = 1e6, loopId = 0, last = 0, paused = false, FRAME_MS = BASE_MS;
+  // While the pointer is on a canvas the loop runs at the display's rate, so the scene answers the mouse at once.
+  var boosts = 0;
+  function boost(on) { boosts = Math.max(0, boosts + (on ? 1 : -1)); FRAME_MS = boosts && !PHONE ? 1000 / 60 : BASE_MS; }
+  // One frame spends at most ~9 ms on canvases; the rest draw on the next display frame, so input is never stuck behind them.
+  var carry = null;
 
   // After 20 s with no scroll, touch, pointer or key the page holds still: the canvases stop and <html data-idle>
   // pauses the CSS loops. The next input resumes them where they stopped (callbacks get a clock without the idle time).
@@ -39,8 +44,13 @@
   }
   function tick(now) {
     loopId = 0;
+    if (carry) {
+      var later = carry; carry = null;
+      if (ready && !paused && !tooSlow && !idleAt) { run(later, now); return; }
+      later.forEach(function (e) { queue.set(e[0], e[1]); });
+    }
     if (!ready || paused || tooSlow || !queue.size) { lastTick = 0; return; }
-    if (now - last < FRAME_MS - 8) { schedule(); return; }
+    if (now - last < Math.max(0, FRAME_MS - 8)) { schedule(); return; }
     if (idleAt) { lastTick = 0; return; }
     // A device that can't paint a frame in ~90 ms for about a second can't animate smoothly:
     // hold the current frames still instead of blocking the main thread. Gaps over 1 s are tab switches or restarts.
@@ -49,22 +59,31 @@
     lastTick = now;
     if (slowFrames >= 10) { tooSlow = true; lastTick = 0; return; }
     last = now;
-    var callbacks = Array.from(queue.values());
+    var due = Array.from(queue.entries());
     queue.clear();
-    callbacks.forEach(function (cb) {
-      try { cb(now - idleTotal); } catch (err) { setTimeout(function () { throw err; }); }
-    });
-    if (queue.size && !loopId) schedule();
+    run(due, now);
+  }
+  var running = false;
+  function run(due, now) {
+    var start = performance.now(); running = true;
+    for (var i = 0; i < due.length; i++) {
+      if (i && performance.now() - start > 9) { carry = due.slice(i); break; }
+      try { due[i][1](now - idleTotal); } catch (err) { (function (e) { setTimeout(function () { throw e; }); })(err); }
+    }
+    running = false;
+    if (carry) loopId = window.requestAnimationFrame(tick);
+    else if (queue.size) schedule();
   }
 
   function raf(cb) {
     var id = nextId++;
     queue.set(id, cb);
-    if (!loopId && ready && !paused && !tooSlow) schedule();
+    if (!loopId && !running && ready && !paused && !tooSlow) schedule();
     return id;
   }
 
   function caf(id) {
+    if (carry) carry = carry.filter(function (e) { return e[0] !== id; });
     if (!queue.delete(id)) window.cancelAnimationFrame(id);
   }
 
@@ -164,6 +183,6 @@
   if (document.readyState === "complete") afterLoad();
   else window.addEventListener("load", afterLoad, { once: true });
 
-  window.MosaicCanvasRuntime = { mountAll: mountAll, mount: mount, raf: raf, caf: caf, setPaused: setPaused };
+  window.MosaicCanvasRuntime = { mountAll: mountAll, mount: mount, raf: raf, caf: caf, setPaused: setPaused, boost: boost };
   setPaused(document.documentElement.getAttribute("data-motion") === "paused");
 })(window, document);

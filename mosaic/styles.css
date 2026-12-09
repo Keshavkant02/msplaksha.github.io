@@ -1759,9 +1759,9 @@ button, [role="button"], .btn, .hm-tab, .menu-button, .theme-toggle, .abstract-t
 @property --mx { syntax:"<percentage>"; inherits:true; initial-value:50%; }
 @property --my { syntax:"<percentage>"; inherits:true; initial-value:50%; }
 .pcard { transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps));
-  transition-property: opacity, translate, --lift, box-shadow, border-color; transition-duration: 420ms, 420ms, 220ms, 220ms, 220ms; transition-timing-function: var(--ease-out); }
+  transition-property: opacity, translate, --lift, box-shadow, border-color; transition-duration: 420ms, 420ms, 140ms, 180ms, 180ms; transition-timing-function: var(--ease-out); }
 .pcard:active, .bt.pcard:active, .theme-project-card.pcard:active, .member-card.pcard:active, .collab-card.pcard:active, .update-card.pcard:active, .join-role-card.pcard:active {
-  transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps)); transition-duration: 420ms, 420ms, 220ms, 220ms, 220ms; }
+  transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps)); transition-duration: 420ms, 420ms, 140ms, 180ms, 180ms; }
 @media (hover: hover) and (pointer: fine) {
   .pcard.fx-card:hover, .bento .bt.pcard:hover, .join-why-card.pcard:hover { transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps)); --lift: -3px; }
   .bento .bt:has(a.card-link:hover) { translate: none; }
@@ -1769,7 +1769,7 @@ button, [role="button"], .btn, .hm-tab, .menu-button, .theme-toggle, .abstract-t
 }
 .fx-card.reveal:not(.revealed) { filter: none; }
 .bento .bt { animation: none; }
-.fx-card::before { transition: opacity 220ms ease, --mx 260ms var(--ease-out), --my 260ms var(--ease-out); }
+.fx-card::before { transition: opacity 220ms ease; }
 .a-people:hover .avatars img { margin-left: 0; }
 @media (prefers-reduced-motion: reduce) { .pcard, .pcard:active { transform: none; } }
 
@@ -2040,4 +2040,9 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
 @media (prefers-reduced-motion: no-preference) {
   .logo-link:is(:hover,:focus-visible) .logo-tree .lf { animation:logo-breeze 1.5s calc(var(--x) * .45s) cubic-bezier(.35,0,.25,1) both; }
   @keyframes logo-breeze { 0%, 100% { transform:none; } 20% { transform:rotate(17deg); } 44% { transform:rotate(-9deg); } 66% { transform:rotate(4deg); } 85% { transform:rotate(-1.5deg); } }
+}
+
+/* Hover answers at once: the card light sits under the pointer with no trailing ease, and it fades in quickly (out slowly). */
+@media (hover: hover) and (pointer: fine) {
+  :is(.fx-card, .home-fx .bento .bt):hover::before, :is(.fx-card, .home-fx .bento .bt):hover::after { transition-duration: 80ms; }
 }

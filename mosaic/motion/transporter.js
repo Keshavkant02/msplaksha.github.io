@@ -365,7 +365,7 @@
     function up(e) { if (!drag || (e && e.pointerId !== drag.id)) return; if (performance.now() - drag.lt > 90) { wYaw = wPitch = 0; } wYaw = clamp(wYaw, -4, 4); wPitch = clamp(wPitch, -2, 2); drag = null; }
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 
-    function frame(now) { id = 0; if (!on) return; var dt = Math.min(0.1, (now - (last || now)) / 1000) || 0.016; if (now - last > 15) { last = now; draw((now - t0) / 1000, dt); } id = raf(frame); }
+    function frame(now) { id = 0; if (!on) return; var dt = Math.min(0.1, (now - (last || now)) / 1000) || 0.016; if (now - last > 28) { last = now; draw((now - t0) / 1000, dt); } id = raf(frame); }
     fit(); new ResizeObserver(function () { fit(); if (!on || reduced()) draw(30, 0); }).observe(host);
     new MutationObserver(function () { mem.pk = ""; if (!on || reduced()) draw(30, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     var api = { goTo: goTo, resetView: function () { wYaw = -vYaw * 2; wPitch = -vPitch * 2; }, replay: function () { intro = 0; }, redraw: function () { band = null; fit(); draw(30, 0); }, state: function () { return stepOf(u); }, phase: function () { return phaseOf(u); }, u: function () { return u; } };
