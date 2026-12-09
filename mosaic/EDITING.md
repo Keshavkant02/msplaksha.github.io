@@ -6,7 +6,7 @@ You never need to open `motion/` or `vendor/` to change content. Those folders h
 
 To check a change before pushing, run `python -m http.server 8000` in this folder and open http://localhost:8000. If a page looks unchanged, press Ctrl + Shift + R on it: browsers keep old copies.
 
-If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end of its links on all 8 pages (for example `?v=r18b` to `?v=r19`). Find and replace across the pages does it in one go. Without this, people who visited before keep seeing the old look.
+If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end of its links on all 8 pages (for example `?v=r19` to `?v=r20`). Find and replace across the pages does it in one go. Without this, people who visited before keep seeing the old look.
 
 ## Photos
 
@@ -88,3 +88,9 @@ The tab names (Structure, Genomics, Imaging) and their small lines (`data-sub`) 
 - On phones, the bar at the bottom (`<nav class="thumb-bar">`, just above the footer on each page) holds Home, Research, People, News and Menu. To change a link, edit that block on every page.
 - The phone menu is the same `<ul id="site-menu">` list as the desktop nav; on phones it opens full-screen. Its first item is the close button, so keep it first.
 - On the home page, swiping the showcase picture changes Structure / Genomics / Imaging (`motion/showcase-swipe.js`).
+
+## Members page (round 19)
+- Each person is an `<article class="member-card poster ...">` in `members.html`. To add someone, copy one block and change the photo, name, role, the one-line focus, the bio, the three topic tags and the links.
+- The class `t-systems`, `t-structural` or `t-ai` sets the theme colour, and the `theme-chip` link points to that theme on the Research page.
+- The last tile ("Your name here?") links to Join; keep it last.
+- Cards on every page tilt gently toward the mouse ("Float"); `motion/card-tilt.js` holds the tilt and `styles.css` the lift and light.

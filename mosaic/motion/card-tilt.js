@@ -1,8 +1,9 @@
-/* MOSAIC cards, on every page: a spring-driven press, and the pointer position for the card light and edge (styles.css). Cards do not tilt ("Calm").
+/* MOSAIC cards, on every page: a spring-driven tilt toward the pointer and press, and the pointer position for the card light and edge (styles.css).
+   "Float" (prototype r19): every card tilts; wide cards tilt less so big panels do not swing.
    The spring only runs while a card moves, so idle cards cost nothing. */
 (function () {
   "use strict";
-  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   var cards = document.querySelectorAll(".bt, .theme-project-card, .member-card, .alumni-card, .pi-banner, .collab-card, .join-why-card, .join-role-card, .update-card, .pub-item, .theme-block, .join-hero-section, .about-section");
   cards.forEach(function (el) {
     el.classList.add("pcard"); if (!el.classList.contains("bt")) el.classList.add("fx-card");
@@ -22,6 +23,7 @@
     el.addEventListener("pointermove", function (e) {
       var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       el.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+      if (!reduced && fine) { var k = Math.max(0.25, Math.min(1, 420 / r.width)); st.tx = (0.5 - y) * 6 * k; st.ty = (x - 0.5) * 7 * k; kick(); }
     });
     el.addEventListener("pointerleave", function () { st.tx = 0; st.ty = 0; st.tp = 1; el.style.setProperty("--mx", "50%"); el.style.setProperty("--my", "50%"); if (!reduced) kick(); });
     el.addEventListener("pointerdown", function () { if (reduced) return; st.tp = 0.985; kick(); });

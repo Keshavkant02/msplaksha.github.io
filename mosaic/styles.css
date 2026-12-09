@@ -1815,12 +1815,12 @@ html:root[data-theme="light"] body { background-color:var(--bg);
   background-image: radial-gradient(520px 520px at 82% 120px, rgba(255,186,90,.55), rgba(255,140,80,.18) 45%, transparent 70%), linear-gradient(180deg, #ffe3c4 0, #fbeee0 900px, #f6efe8 100%); }
 html:root[data-theme="light"] .dark-island { --bg:#22140d; --card:#2a1910; --surface:#2a1910 !important; --surface-2:#341f14; background:#2a1910 !important; }
 
-/* Cards are "Calm" (picked from prototype r15): they lift and catch the light, but no longer tilt */
-.pcard, .pcard:active, .bt.pcard:active, .theme-project-card.pcard:active, .member-card.pcard:active, .collab-card.pcard:active, .update-card.pcard:active, .join-role-card.pcard:active { transform: translateY(var(--lift)) scale(var(--ps)); }
+/* Cards "Float" (picked from prototype r19, replacing r17 "Calm"): every card lifts, tilts toward the pointer (spring in motion/card-tilt.js)
+   and catches the full light; wide cards tilt less */
 @media (hover: hover) and (pointer: fine) {
-  .pcard.fx-card:hover, .bento .bt.pcard:hover, .join-why-card.pcard:hover { transform: translateY(var(--lift)) scale(var(--ps)); --lift: -2px; }
-  .theme-block.pcard:hover, .about-section.pcard:hover, .join-hero-section.pcard:hover { --lift: 0px; }
-  .fx-card:hover::before { opacity: .5; }
+  .pcard.fx-card:hover, .bento .bt.pcard:hover, .join-why-card.pcard:hover { --lift: -4px; }
+  .theme-block.pcard:hover, .about-section.pcard:hover, .join-hero-section.pcard:hover, .pi-banner.pcard:hover { --lift: -2px; }
+  .pcard:hover { box-shadow: var(--elev-hover); }
 }
 @media (prefers-reduced-motion: reduce) { .pcard, .pcard:active, .pcard.fx-card:hover { transform: none; } }
 
@@ -1924,4 +1924,70 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
   .site-menu li:nth-child(3) a { --i:1; } .site-menu li:nth-child(4) a { --i:2; } .site-menu li:nth-child(5) a { --i:3; }
   .site-menu li:nth-child(6) a { --i:4; } .site-menu li:nth-child(7) a { --i:5; } .site-menu li:nth-child(8) a { --i:6; }
   @starting-style { .site-menu:popover-open a { opacity:0; translate:0 14px; } .site-menu:popover-open { opacity:0; translate:none; } }
+}
+
+/* ================= Round 19: members page — portrait posters, the PI as a film still ================= */
+.t-structural { --tc:#9280ff; } .t-ai { --tc:#3ee8b5; } .t-systems { --tc:#ff7a6e; }
+:root[data-theme="light"] .t-structural { --tc:#6b4fe0; } :root[data-theme="light"] .t-ai { --tc:#0d8a68; } :root[data-theme="light"] .t-systems { --tc:#c9452f; }
+.topic-tags { display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:12px 0 0; padding:0; }
+.topic-tags li { padding:4px 10px; border-radius:8px; font-size:12px; color:var(--text-secondary); background:color-mix(in srgb, var(--text-primary) 6%, transparent); border:1px solid var(--card-border); }
+.topic-tags.big li { font-size:13px; padding:6px 12px; }
+
+/* posters: the photo is the card; the story slides up on hover, keyboard focus or tap (motion/members.js) */
+.poster-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--space-4); margin-top:var(--space-4); }
+.member-card.poster { position:relative; overflow:hidden; aspect-ratio:4 / 5; padding:0; text-align:start; isolation:isolate; cursor:pointer; outline-offset:3px; }
+.member-card.poster > img { position:absolute; inset:0; inline-size:100%; block-size:100%; margin:0; border-radius:0; object-fit:cover; z-index:-2; transition:scale .6s var(--ease-out); }
+.poster-shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(to top, rgba(6,6,10,.96) 0%, rgba(6,6,10,.78) 26%, rgba(6,6,10,.25) 50%, transparent 64%); }
+.member-card.poster h3::after { display:none; }
+.theme-chip { position:absolute; inset:14px auto auto 14px; display:inline-flex; align-items:center; gap:7px; padding:5px 11px 5px 9px; border-radius:999px; text-decoration:none;
+  font:600 11.5px/1 Inter, sans-serif; letter-spacing:.02em; color:#fff; background:rgba(10,10,14,.6); border:1px solid rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); transition:background-color .2s ease; }
+.theme-chip::before { content:""; inline-size:7px; block-size:7px; border-radius:50%; background:var(--tc); }
+.theme-chip:hover { background:rgba(10,10,14,.8); }
+.poster-cap { position:absolute; inset:auto 0 0 0; padding:20px 20px 18px; color:#f4f1ea; transition:translate .45s var(--ease-out), opacity .3s ease; }
+.poster-cap h3 { margin:0; font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif; font-size:26px; font-weight:600; color:#fff; letter-spacing:.01em; text-shadow:0 2px 14px rgba(0,0,0,.5); }
+.poster-cap .role { margin:4px 0 0; font-size:13px; font-weight:500; color:#ece8e0; text-shadow:0 1px 8px rgba(0,0,0,.6); }
+.poster-cap .focus { margin:10px 0 0; font:600 11px/1.2 Inter, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:color-mix(in srgb, var(--tc) 45%, #fff); text-shadow:0 1px 8px rgba(0,0,0,.7); }
+.poster-more { position:absolute; inset:auto 0 0 0; padding:22px 20px 20px; color:#e9e6df; background:rgba(8,8,12,.84); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  translate:0 101%; transition:translate .5s var(--ease-out); }
+.poster-more .bio { margin:0; font-size:13.5px; line-height:1.55; color:#e9e6df; }
+.poster-more .topic-tags li { color:#ddd; background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.12); }
+.poster-more .member-links { display:flex; gap:8px; justify-content:flex-start; margin-top:14px; }
+@media (hover: hover) and (pointer: fine) { .poster:hover .poster-more { translate:0 0; } .poster:hover .poster-cap { opacity:0; translate:0 -12px; } .poster:hover > img { scale:1.05; } }
+.poster:is(.open, :focus-within) .poster-more { translate:0 0; } .poster:is(.open, :focus-within) .poster-cap { opacity:0; translate:0 -12px; } .poster:is(.open, :focus-within) > img { scale:1.05; }
+.join-poster { display:grid; place-content:center; justify-items:center; gap:10px; text-align:center !important; text-decoration:none; padding:28px !important; color:var(--text-secondary);
+  border:1px dashed color-mix(in srgb, var(--accent1) 45%, var(--card-border)); }
+.join-poster .plus { display:grid; place-items:center; inline-size:64px; block-size:64px; border-radius:50%; font-size:30px; color:#fff; background:var(--accent-grad); transition:scale .3s var(--ease-out); }
+.join-poster h3 { margin:0; font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif; font-size:24px; color:var(--text-primary); }
+.join-poster p { margin:0; }
+.join-poster:hover .plus { scale:1.08; }
+@media (max-width:980px) { .poster-grid { grid-template-columns:repeat(2, 1fr); } }
+@media (max-width:560px) { .poster-grid { grid-template-columns:1fr; } .member-card.poster { aspect-ratio:4 / 4.6; } }
+@media (prefers-reduced-motion: reduce) { .poster-more, .poster-cap, .member-card.poster > img { transition:none; } }
+
+/* PI: a film still — the photo melts into a dark frame, the bio reads like a quote, the career is a path */
+.pi-banner.pi-film { position:relative; overflow:hidden; display:grid; grid-template-columns:1fr 42%; gap:0; padding:0; background:#0b0b10; color:#efece6; border-color:rgba(255,255,255,.08); }
+:root[data-theme="light"] .pi-banner.pi-film { background:#24150c !important; }
+.pi-film .pi-banner-photo { order:2; inline-size:100%; block-size:100%; min-block-size:440px; border-radius:0; object-fit:cover; object-position:center 20%;
+  -webkit-mask:linear-gradient(90deg, transparent 0, #000 38%); mask:linear-gradient(90deg, transparent 0, #000 38%); }
+.pi-film .pi-banner-content { position:relative; z-index:1; padding:44px 10px 40px 44px; text-align:start; }
+.pi-film .pi-banner-name { font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif; font-size:46px; font-weight:600; color:#fff; }
+.pi-film .pi-banner-name::after { display:none; }
+.pi-film .pi-banner-role { font:600 12px/1 Inter, sans-serif; letter-spacing:.18em; text-transform:uppercase; color:#c8b8ff; }
+.pi-film .pi-banner-bio { font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif; font-style:italic; font-size:19px; line-height:1.55; color:#e6e2da; max-inline-size:52ch; }
+.pi-film .topic-tags li { color:#ddd; background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.12); }
+.pi-sub { margin:20px 0 0; font:600 11px/1 Inter, sans-serif; letter-spacing:.16em; text-transform:uppercase; color:#9aa1ad; }
+.pi-path { position:relative; display:grid; grid-template-columns:repeat(5, 1fr); list-style:none; margin:16px 0 4px; padding:0; }
+.pi-path::before { content:""; position:absolute; inset:6px 10% auto 0; block-size:2px; background:linear-gradient(90deg, var(--accent1), var(--accent2, #3ee8b5)); opacity:.6; }
+.pi-path li { position:relative; padding-top:22px; padding-inline-end:10px; }
+.pi-path li::before { content:""; position:absolute; inset:0 auto auto 0; inline-size:14px; block-size:14px; border-radius:50%; background:#0b0b10; border:2px solid var(--accent1); box-sizing:border-box; }
+.pi-path li:last-child::before { background:var(--accent1); box-shadow:0 0 0 5px color-mix(in srgb, var(--accent1) 25%, transparent); }
+.pi-path b { display:block; font:600 12px/1.2 Inter, sans-serif; color:#fff; }
+.pi-path span { display:block; margin-top:3px; font-size:12.5px; line-height:1.35; color:#c8c4bc; }
+.pi-film .pi-links { margin-top:18px; }
+@media (max-width:860px) {
+  .pi-banner.pi-film { grid-template-columns:1fr; }
+  .pi-film .pi-banner-photo { order:0; inline-size:100%; block-size:auto; min-block-size:0; aspect-ratio:4 / 3; -webkit-mask:linear-gradient(180deg, #000 60%, transparent); mask:linear-gradient(180deg, #000 60%, transparent); }
+  .pi-film .pi-banner-content { padding:0 22px 26px; } .pi-film .pi-banner-name { font-size:34px; }
+  .pi-path { grid-template-columns:1fr; gap:14px; } .pi-path::before { inset:0 auto 0 6px; inline-size:2px; block-size:auto; } .pi-path li { padding:0 0 0 26px; }
 }
