@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MOSAIC Lab &mdash; Molecular Omics, Structure &amp; Image Computing</title>
-  <link rel="stylesheet" href="styles.css?v=r17c">
-  <link rel="stylesheet" href="motion/home.css?v=r17c">
+  <link rel="stylesheet" href="styles.css?v=r18b">
+  <link rel="stylesheet" href="motion/home.css?v=r18b">
   <meta name="description" content="MOSAIC Lab at Plaksha University studies molecular omics, protein structure, molecular dynamics, and machine learning for molecular biology to tackle pressing health challenges." />
   <meta name="author" content="MOSAIC Lab, Plaksha University" />
   <meta property="og:type" content="website" />
@@ -21,10 +21,10 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..700&display=swap"></noscript>
   <script>(function(){try{var r=document.documentElement;if(localStorage.getItem("theme")==="light"){r.setAttribute("data-theme","light");}localStorage.removeItem("motion");}catch(e){}})();</script>
   <script>window.mosaicIsLight=function(el){return document.documentElement.getAttribute("data-theme")==="light"&&!(el&&el.closest&&el.closest(".dark-island"));};</script>
-  <script src="theme-runtime.js?v=r17c" defer></script>
-  <script src="nav-runtime.js?v=r17c" defer></script>
-  <script src="canvas-runtime.js?v=r17c" defer></script>
-  <script src="motion/page-bg.js?v=r17c" defer></script>
+  <script src="theme-runtime.js?v=r18b" defer></script>
+  <script src="nav-runtime.js?v=r18b" defer></script>
+  <script src="canvas-runtime.js?v=r18b" defer></script>
+  <script src="motion/page-bg.js?v=r18b" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -80,19 +80,21 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 <body>
+<div class="scroll-progress" aria-hidden="true"></div>
 <div class="container">
 
 <header class="site-header">
   <div class="brand">
-    <a href="index.html" class="logo-link"><img class="logo-img" src="media/logo/mosaic-tiles-128.webp" srcset="media/logo/mosaic-tiles-128.webp 1x, media/logo/mosaic-tiles-192.webp 2x" width="84" height="84" alt="MOSAIC Lab logo"></a>
+    <a href="index.html" class="logo-link"><span class="logo-tree" role="img" aria-label="MOSAIC Lab logo"></span></a>
     <div class="brand-text">
-      <span class="brand-wordmark">M<span class="brand-o">O</span>SAIC</span>
-      <p class="brand-sub">Lab &middot; Molecular Omics, Structure &amp; Image Computing</p>
+      <span class="brand-name">MOSAIC <span>LAB</span></span>
+      <span class="brand-tag">Molecular Omics, Structure &amp; Image Computing</span>
     </div>
   </div>
   <nav class="header-nav" aria-label="Primary">
     <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
     <ul id="site-menu" class="site-menu" popover="auto">
+      <li class="menu-close-item"><button class="menu-close" type="button" popovertarget="site-menu" popovertargetaction="hide" aria-label="Close menu">&times;</button></li>
       <li><a href="index.html" class="active-nav" aria-current="page">Home</a></li>
       <li><a href="updates.html">Updates</a></li>
       <li><a href="projects.html">Research</a></li>
@@ -113,8 +115,10 @@ document.addEventListener("DOMContentLoaded", function () {
 <section class="hero">
   <div class="hero-card">
     <canvas class="hero-flow" aria-hidden="true"></canvas>
-    <span class="hero-logo" role="img" aria-label="MOSAIC Lab logo"></span>
-        <h1 class="hero-h1">Molecular Omics, Structure &amp; <span class="grad">Image Computing</span></h1>
+    <div class="hero-initial">
+      <span class="hero-logo" role="img" aria-label="MOSAIC Lab logo"></span>
+      <h1 class="hero-h1">Molecular Omics, Structure &amp; <span class="grad">Image Computing</span></h1>
+    </div>
     <p class="lead">We study how genes, proteins, and cells work together, and what goes wrong in disease. Using AI, structural biology, and multi-scale data, we build tools that address India&#x27;s most pressing health challenges.</p>
     <div class="cta-row">
       <a class="btn" href="join.html">Join MOSAIC</a>
@@ -140,6 +144,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <ui-segmented-control-item class="hm-tab" value="umap" data-k="umap" data-sub="one letter, one disease">Genomics</ui-segmented-control-item>
       <ui-segmented-control-item class="hm-tab" value="nn" data-k="nn" data-sub="a network learns to see">Imaging</ui-segmented-control-item>
     </ui-segmented-control>
+    <p class="swipe-hint" aria-hidden="true">&lsaquo; swipe the picture to change view &rsaquo;</p>
     <div class="hm-state" role="group" aria-label="Transport state"></div><p class="hm-say"></p>
     <div class="hm-cap"><b class="hm-cn">Structure</b><span class="hm-cs">GAT1 &middot; SLC6A1 &middot; 7Y7W</span></div>
     <template id="hero-text">
@@ -231,9 +236,9 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 </script>
-<script src="motion/hero-art.js?v=r17c" defer></script>
+<script src="motion/hero-art.js?v=r18b" defer></script>
 <script>addEventListener("DOMContentLoaded", function () { var cv = document.querySelector(".hero-flow"); if (cv && window.HeroArt) HeroArt.mount(cv, "dendrite"); });</script>
-<script type="module" src="vendor/ui-sdk/web/segmented-control.js?v=r17c"></script>
+<script type="module" src="vendor/ui-sdk/web/segmented-control.js?v=r18b"></script>
 
 
 <section class="home-bento" aria-labelledby="bento-title">
@@ -330,6 +335,13 @@ document.addEventListener("DOMContentLoaded", function () {
 </section>
 </main>
 </div>
+<nav class="thumb-bar" aria-label="Quick navigation">
+  <a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a>
+  <a href="projects.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg><span>Research</span></a>
+  <a href="members.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span>People</span></a>
+  <a href="updates.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></a>
+  <button type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Menu</span></button>
+</nav>
 <footer class="msc-footer">
   <svg class="msc-edge" aria-hidden="true"></svg>
   <div class="msc-foot-inner">
@@ -349,14 +361,15 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="msc-cr">Crafted with AI, maintained by the lab.<span class="msc-sep">&middot;</span><span class="msc-yr">&copy; 2026 MOSAIC Lab</span></div>
   </div>
 </footer>
-<script src="motion/cards.js?v=r17c" defer></script>
-<script src="motion/genome.js?v=r17c" defer></script>
-<script src="motion/transporter.js?v=r17c" defer></script>
-<script src="motion/card-tilt.js?v=r17c" defer></script>
-<script src="motion/film.js?v=r17c" defer></script>
-  <script src="motion/hero-logo.js?v=r17c" defer></script>
-<script type="module" src="motion/home-hero.js?v=r17c"></script>
-<script type="module" src="motion/home-cards.js?v=r17c"></script>
-<script src="footer.js?v=r17c" defer></script>
+<script src="motion/cards.js?v=r18b" defer></script>
+<script src="motion/genome.js?v=r18b" defer></script>
+<script src="motion/transporter.js?v=r18b" defer></script>
+<script src="motion/card-tilt.js?v=r18b" defer></script>
+<script src="motion/film.js?v=r18b" defer></script>
+  <script src="motion/hero-logo.js?v=r18b" defer></script>
+  <script src="motion/showcase-swipe.js?v=r18b" defer></script>
+<script type="module" src="motion/home-hero.js?v=r18b"></script>
+<script type="module" src="motion/home-cards.js?v=r18b"></script>
+<script src="footer.js?v=r18b" defer></script>
 </body>
 </html>

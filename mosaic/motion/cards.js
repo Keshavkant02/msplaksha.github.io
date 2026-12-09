@@ -112,9 +112,11 @@
     s.img = cv; s.f1 = f1; s.f2 = f2; s.dense = Array.from({ length: 8 }, function (_, i) { return 0.2 + 0.8 * Math.abs(Math.sin(i * 2.3 + 1)); });
     s.grad = Array.from({ length: 200 }, function (_, i) { return Math.abs(Math.sin(i * 12.9898) * 43758.5453 % 1); });
     s.loss = s.loss || []; s.iter = s.iter || 0;
+    // start with a few epochs already trained, so the loss plot is never an empty box
+    while (s.iter < 12) { s.iter++; s.loss.push(-Math.log(clamp(1 - 0.78 * Math.exp(-s.iter / 7) + Math.sin(s.iter * 7.7) * 0.04, 0.05, 0.99))); }
   }
   function cnn(s, c, W, H, t, dt, P) {
-    var big = H > 220, lw = Math.max(0.7, H / 220), pad = big ? 18 : 8, top = big ? 74 : 8, bot = big ? H - 96 : H - 18, h = bot - top;
+    var big = H > 220, lw = Math.max(0.7, H / 220), pad = big ? 18 : 8, top = big ? 74 : 8, bot = big ? H - 96 : H - 24, h = bot - top;
     var S = Math.min(h, W * 0.24); cnnSetup(s, S, P);
     var speed = s.it < 5 ? 2.2 : 1, T = 4.2; s.ph = ((s.ph || 0) + dt * speed);
     if (s.ph >= T) { s.ph -= T; s.iter++; var pc = 1 - 0.78 * Math.exp(-s.iter / 7) + (Math.sin(s.iter * 7.7) * 0.04); s.loss.push(-Math.log(clamp(pc, 0.05, 0.99))); if (s.loss.length > 40) s.loss.shift(); }
@@ -188,11 +190,13 @@
     txt(c, label, big ? pad : 8, big ? top - 14 : H - 5, big ? 12 : 10, rgb(lc), "left", 700);
     if (big) ["input", "conv1", "conv2", "dense", "softmax"].forEach(function (n, i) { if (vert) txt(c, n, pad, rowsY[i] + 3, 9, P.muted); else txt(c, n, i ? cols[i] : ix + S / 2, bot + 18, 9, P.muted, "center"); });
     // loss curve
-    var lx = big ? W - 150 : W - 64, ly = big ? H - 40 : 4, lwid = big ? 132 : 56, lh = big ? 34 : 16;
-    if (big || W > 260) {
+    // small cards: the loss lives in the free strip along the bottom, right of the phase label, never over the network
+    var lwid = big ? 132 : clamp(W * 0.3, 70, 130), lh = big ? 34 : 13, lx = big ? W - 150 : W - 8 - lwid, ly = big ? H - 40 : H - lh - 3;
+    if (big || W > 220) {
       c.strokeStyle = rgba(P.wire, 0.25); c.lineWidth = 1; c.strokeRect(lx, ly, lwid, lh);
       if (s.loss.length > 1) { c.beginPath(); s.loss.forEach(function (v, i) { var X = lx + i / 39 * lwid, Y = ly + lh - clamp(v / 1.6, 0, 1) * lh; i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.strokeStyle = rgb(P.pinkD); c.lineWidth = 1.5; c.stroke(); }
-      txt(c, "loss " + (s.loss.length ? s.loss[s.loss.length - 1].toFixed(2) : "—") + (big ? "  · epoch " + s.iter : ""), lx, big ? ly - 5 : ly + lh + 10, 9, P.muted);
+      var lt = "loss " + (s.loss.length ? s.loss[s.loss.length - 1].toFixed(2) : "—");
+      if (big) txt(c, lt + "  · epoch " + s.iter, lx, ly - 5, 9, P.muted); else txt(c, lt, lx - 6, H - 5, 9, P.muted, "right");
     }
     if (s.it < 5 && big) txt(c, "⏩ training…", W - pad, top - 14, 11, rgb(P.gold), "right", 700);
   }

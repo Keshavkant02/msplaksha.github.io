@@ -1850,3 +1850,78 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
   @keyframes hero-logo-rip { 0%, 86%, 100% { scale:1; filter:none; } 91% { scale:1.08; filter:brightness(1.18); } }
 }
 @media (max-width: 600px) { .hero-logo { --s:88px; margin-block-end:12px; } }
+
+/* ================= Round 18b: tree logo, title tiles, thumb bar, curtain menu, scrollbar ================= */
+/* Header: the tree is one SVG used as a mask, so it takes the theme's ink colour. */
+.brand { align-items:center; }
+.logo-tree { display:block; block-size:84px; aspect-ratio:1184 / 966; background:var(--logo-ink);
+  -webkit-mask:url(media/logo/mosaic-tree.svg) center / contain no-repeat; mask:url(media/logo/mosaic-tree.svg) center / contain no-repeat; }
+:root { --logo-ink:#e4ddcb; } :root[data-theme="light"] { --logo-ink:#3b2a1f; }
+.brand-text { display:grid; align-content:center; padding-block-start:4px; }
+.brand-name { display:block; font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif; font-weight:600; font-size:24px; letter-spacing:.13em; line-height:1; white-space:nowrap; color:var(--text-primary); }
+.brand-name span { color:var(--text-secondary); }
+.brand-tag { display:block; margin-top:7px; font:600 9.5px/1.3 Inter, system-ui, sans-serif; letter-spacing:.11em; white-space:nowrap; text-transform:uppercase; color:var(--text-muted); }
+@media (max-width:1200px) { .brand-tag { display:none; } }
+@media (max-width:600px) { .logo-tree { block-size:56px; } .brand-name { font-size:20px; letter-spacing:.12em; } }
+@media (forced-colors: active) { .logo-tree { background:CanvasText; } }
+
+/* Home hero: the tile mosaic sits beside the title, like a drop-cap. */
+.hero-initial { display:flex; align-items:center; gap:18px; margin-block-end:12px; }
+.hero-initial .hero-logo { --s:92px; margin:0; flex:none; }
+.hero-initial .hero-h1 { margin:0; }
+@media (max-width:600px) { .hero-initial { gap:12px; } .hero-initial .hero-logo { --s:64px; } }
+
+/* Scrollbar in the site's colour, and a thin reading-progress line along the top. */
+:root { --sb-thumb:color-mix(in srgb, var(--accent1) 70%, var(--text-muted)); --sb-track:transparent; scrollbar-color:var(--sb-thumb) var(--sb-track); scrollbar-width:thin; }
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar { width:10px; height:10px; }
+  ::-webkit-scrollbar-thumb { background:var(--sb-thumb); border-radius:10px; border:3px solid transparent; background-clip:content-box; }
+  ::-webkit-scrollbar-track { background:var(--sb-track); }
+}
+.scroll-progress { position:fixed; inset:0 0 auto 0; block-size:3px; z-index:9500; background:var(--accent-grad); transform-origin:0 50%; transform:scaleX(0); pointer-events:none; }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {
+  @keyframes scroll-progress-grow { to { transform:scaleX(1); } }
+  .scroll-progress { animation:scroll-progress-grow auto linear both; animation-timeline:scroll(root); }
+} }
+
+/* Phones: a thumb bar replaces the Menu button; its last button opens the full menu. */
+.thumb-bar { display:none; }
+.swipe-hint { display:none; }
+@media (max-width:760px) {
+  .thumb-bar { position:fixed; inset:auto 10px calc(10px + env(safe-area-inset-bottom)) 10px; z-index:9000; display:grid; grid-template-columns:repeat(5, 1fr);
+    padding:6px; border-radius:20px; border:1px solid var(--card-border); background:color-mix(in srgb, var(--surface) 82%, transparent);
+    -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3); box-shadow:0 12px 30px rgba(0,0,0,.35); }
+  .thumb-bar :is(a, button) { display:grid; justify-items:center; gap:3px; min-block-size:44px; padding:7px 0 6px; border:0; border-radius:14px; background:none; cursor:pointer;
+    color:var(--text-secondary); text-decoration:none; font:600 10.5px/1 Inter, sans-serif; letter-spacing:.02em; -webkit-tap-highlight-color:transparent; transition:scale .12s ease, background-color .15s ease; }
+  .thumb-bar :is(a, button):active { scale:.94; background:var(--accent-weak); }
+  .thumb-bar a[aria-current="page"] { color:var(--accent1); background:var(--accent-weak); }
+  .thumb-bar svg { inline-size:22px; block-size:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  body { padding-block-end:calc(96px + env(safe-area-inset-bottom)); }
+  .site-header .menu-button { display:none !important; }
+}
+@media (max-width:760px) and (pointer: coarse) {
+  .swipe-hint { display:block; margin:8px 0 0; text-align:center; font:600 11.5px/1 Inter, sans-serif; color:#c9cfdc; letter-spacing:.04em; pointer-events:none; opacity:.85; transition:opacity .4s; }
+  .swipe-hint.gone { opacity:0; }
+}
+
+/* The phone menu is a full-screen curtain: large serif names arriving one after another. */
+.menu-close-item { display:none; }
+.site-menu:popover-open { inset:0; margin:0; inline-size:100%; max-block-size:none; block-size:100dvh; border:0; border-radius:0; box-shadow:none;
+  padding:110px 28px 40px; align-content:start; gap:6px; color:#f2efe8;
+  background:radial-gradient(90% 60% at 80% 0%, rgba(146,128,255,.22), transparent 60%), #0b0b10; }
+:root[data-theme="light"] .site-menu:popover-open { background:radial-gradient(90% 60% at 80% 0%, rgba(242,163,58,.22), transparent 60%), #1e130c; }
+.site-menu:popover-open::backdrop { background:rgba(8,8,12,.4); }
+.site-menu:popover-open a { font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif; font-size:34px; font-weight:500; padding:6px 0; border-radius:0; background:none !important; color:#f2efe8; }
+.site-menu:popover-open a:is([aria-current="page"], .active-nav) { color:#c8b8ff; font-style:italic; font-weight:500; }
+:root[data-theme="light"] .site-menu:popover-open a:is([aria-current="page"], .active-nav) { color:#f2a33a; }
+.site-menu:popover-open a:active { color:#c8b8ff; }
+.site-menu:popover-open .menu-close-item { display:block; }
+.menu-close { position:absolute; inset-block-start:22px; inset-inline-end:20px; display:grid; place-items:center; inline-size:44px; block-size:44px; border-radius:50%;
+  border:1px solid rgba(255,255,255,.2); background:none; color:#f2efe8; font-size:24px; line-height:1; cursor:pointer; transition:scale .12s ease; }
+.menu-close:active { scale:.94; }
+@media (prefers-reduced-motion: no-preference) {
+  .site-menu:popover-open a { transition:opacity .45s ease calc(var(--i, 0) * 45ms), translate .45s var(--ease-out) calc(var(--i, 0) * 45ms); }
+  .site-menu li:nth-child(3) a { --i:1; } .site-menu li:nth-child(4) a { --i:2; } .site-menu li:nth-child(5) a { --i:3; }
+  .site-menu li:nth-child(6) a { --i:4; } .site-menu li:nth-child(7) a { --i:5; } .site-menu li:nth-child(8) a { --i:6; }
+  @starting-style { .site-menu:popover-open a { opacity:0; translate:0 14px; } .site-menu:popover-open { opacity:0; translate:none; } }
+}

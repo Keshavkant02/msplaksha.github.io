@@ -6,7 +6,7 @@ You never need to open `motion/` or `vendor/` to change content. Those folders h
 
 To check a change before pushing, run `python -m http.server 8000` in this folder and open http://localhost:8000. If a page looks unchanged, press Ctrl + Shift + R on it: browsers keep old copies.
 
-If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end of its links on all 8 pages (for example `?v=r17c` to `?v=r18`). Find and replace across the pages does it in one go. Without this, people who visited before keep seeing the old look.
+If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end of its links on all 8 pages (for example `?v=r18b` to `?v=r19`). Find and replace across the pages does it in one go. Without this, people who visited before keep seeing the old look.
 
 ## Photos
 
@@ -82,3 +82,9 @@ The tab names (Structure, Genomics, Imaging) and their small lines (`data-sub`) 
 - The film card on the home page plays a short silent loop (`media/lab-film-teaser.mp4`); "Watch the film" opens `media/lab-film-720.mp4`, which is only downloaded when someone presses it. The still image is `media/lab-film-poster.jpg`.
 - To use a new cut of the film, replace those files with new ones of the same names, keeping the film at 720p and under about 15 MB. Update the length ("2:42") in the card in `index.html`.
 - The logo is `media/logo/mosaic-tiles-*.webp` (header and home hero) plus the tab icons `icon-32.png` and `icon-180.png`.
+
+## Logo, phone bar and menu (round 18b)
+- The header logo is `media/logo/mosaic-tree.svg`, drawn as a mask so it takes the theme's ink colour (`--logo-ink` in `styles.css`). Replace that one file to change the logo on every page.
+- On phones, the bar at the bottom (`<nav class="thumb-bar">`, just above the footer on each page) holds Home, Research, People, News and Menu. To change a link, edit that block on every page.
+- The phone menu is the same `<ul id="site-menu">` list as the desktop nav; on phones it opens full-screen. Its first item is the close button, so keep it first.
+- On the home page, swiping the showcase picture changes Structure / Genomics / Imaging (`motion/showcase-swipe.js`).
