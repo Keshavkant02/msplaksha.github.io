@@ -80,13 +80,47 @@
     return '<svg viewBox="0 0 3000 260" width="300" height="26" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" preserveAspectRatio="xMidYMid meet"><g transform="scale(10)">'+b+s+'</g></svg>';
   }
 
+  // ---- embers (picked from prototype r21): a soft blue glow under each benzene ring, breathing slowly at its own pace ----
+  function rnd(seed){ return function(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }; }
+  function embers(el,svg){
+    var layer=el.querySelector(".msc-embers"); if(!layer){ layer=document.createElement("div"); layer.className="msc-embers"; layer.setAttribute("aria-hidden","true"); svg.after(layer); }
+    var R=rnd(5), h="", g=svg.querySelectorAll("g[transform^='translate']");
+    for(var i=0;i<g.length;i++){ var m=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(g[i].getAttribute("transform")); if(!m) continue;
+      var k=+g[i].parentNode.getAttribute("opacity")||1;
+      h+='<i style="left:'+m[1]+'px;top:'+m[2]+'px;--k:'+k+';--t:'+(16+R()*14).toFixed(1)+'s;--d:'+(-R()*30).toFixed(1)+'s"></i>'; }
+    layer.innerHTML=h;
+  }
+  // ---- woven art (picked from prototype r21): a Penrose rhombus tiling behind the whole footer, drawn once per width ----
+  function penrose(w,h){
+    var phi=(1+Math.sqrt(5))/2, tris=[], cx=w/2, cy=h*0.42, rad=Math.hypot(w,h)*0.62, R=rnd(7), i, n;
+    for(i=0;i<10;i++){ var b=[cx+Math.cos((2*i-1)*Math.PI/10)*rad, cy+Math.sin((2*i-1)*Math.PI/10)*rad], c=[cx+Math.cos((2*i+1)*Math.PI/10)*rad, cy+Math.sin((2*i+1)*Math.PI/10)*rad];
+      if(i%2===0){ var t=b; b=c; c=t; } tris.push([0,[cx,cy],b,c]); }
+    function lerp(p,q,k){ return [p[0]+(q[0]-p[0])*k, p[1]+(q[1]-p[1])*k]; }
+    for(n=0;n<6;n++){ var out=[]; tris.forEach(function(T){ var A=T[1],B=T[2],C=T[3];
+      if(T[0]===0){ var Q=lerp(A,B,1/phi); out.push([0,C,Q,B],[1,Q,C,A]); }
+      else { var Rr=lerp(B,A,1/phi), S=lerp(B,C,1/phi); out.push([1,S,C,A],[1,Rr,S,B],[0,S,Rr,A]); } }); tris=out; }
+    var d="", lit="", f=function(x,y){ return x.toFixed(1)+" "+y.toFixed(1); };
+    tris.forEach(function(T){ var A=T[1],B=T[2],C=T[3];
+      if(Math.max(A[0],B[0],C[0])<-20||Math.min(A[0],B[0],C[0])>w+20||Math.max(A[1],B[1],C[1])<-20||Math.min(A[1],B[1],C[1])>h+20) return;
+      d+="M"+f(C[0],C[1])+" L"+f(A[0],A[1])+" L"+f(B[0],B[1]);
+      if(R()<0.012) lit+='<circle class="lit" cx="'+((A[0]+B[0]+C[0])/3).toFixed(1)+'" cy="'+((A[1]+B[1]+C[1])/3).toFixed(1)+'" r="1.6"/>'; });
+    return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><path d="'+d+'"/>'+lit+'</svg>';
+  }
+  function woven(el){ var w=el.clientWidth, h=el.clientHeight; if(!w||!h) return; var a=el.querySelector(".msc-weave");
+    if(a && a.dataset.w==w && a.dataset.h==h) return;
+    if(!a){ a=document.createElement("div"); a.className="msc-weave"; a.setAttribute("aria-hidden","true"); el.prepend(a); }
+    a.dataset.w=w; a.dataset.h=h; a.innerHTML=penrose(w,h); }
+
   var CHEM={pattern:["phenol","OH","pyridine","NH","benzene","OH"],rotate:false,spacing:56}, SS=2;
   function renderDividers(){ var d=document.querySelectorAll(".msc-divider"); for(var i=0;i<d.length;i++){ d[i].innerHTML=dvFinal(); } }
   function renderHelix(){ var f=document.querySelectorAll(".msc-footer"); for(var i=0;i<f.length;i++){ var el=f[i], svg=el.querySelector(".msc-edge"); if(!svg) continue; var w=el.clientWidth||el.offsetWidth, h=110; if(!w) continue;
     svg.setAttribute("width",w); svg.setAttribute("height",h); svg.setAttribute("viewBox","0 0 "+(w*SS)+" "+(h*SS));
-    svg.innerHTML='<g transform="scale('+SS+')" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">'+helix(w,h,CHEM)+'</g>'; } }
+    svg.innerHTML='<g transform="scale('+SS+')" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">'+helix(w,h,CHEM)+'</g>';
+    embers(el,svg); woven(el); } }
   function renderAll(){ PAL=pal(); renderDividers(); renderHelix(); }
-  function boot(){ renderAll(); }
+  function boot(){ renderAll();
+    // the footer can grow after web fonts load; keep the tiling covering all of it
+    if(window.ResizeObserver){ var ro=new ResizeObserver(function(es){ es.forEach(function(e){ woven(e.target); }); }); document.querySelectorAll(".msc-footer").forEach(function(el){ ro.observe(el); }); } }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot); else boot();
   var rt; window.addEventListener("resize",function(){ clearTimeout(rt); rt=setTimeout(function(){ PAL=pal(); renderHelix(); },180); });
   // re-render the art when the site theme toggles (data-theme flips on <html>)

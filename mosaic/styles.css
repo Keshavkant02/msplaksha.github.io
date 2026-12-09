@@ -1991,3 +1991,25 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
   .pi-film .pi-banner-content { padding:0 22px 26px; } .pi-film .pi-banner-name { font-size:34px; }
   .pi-path { grid-template-columns:1fr; gap:14px; } .pi-path::before { inset:0 auto 0 6px; inline-size:2px; block-size:auto; } .pi-path li { padding:0 0 0 26px; }
 }
+
+/* ================= Round 21: footer — blue embers on the benzene rings, a Penrose tiling woven behind (footer.js draws both) ================= */
+.msc-footer { --ember:#7fb6ff; --ember-core:rgba(120,180,255,.42); --ember-soft:rgba(70,130,255,.12); --ring:#78aaff; --weave:rgba(190,200,222,.13); }
+:root[data-theme="light"] .msc-footer { --ember:#2a64d6; --ember-core:rgba(60,130,255,.32); --ember-soft:rgba(60,130,255,.1); --ring:#2457c5; --weave:rgba(90,58,36,.16); }
+.msc-footer .msc-edge g[transform^="translate"] :is(path, line) { stroke:var(--ring); }
+.msc-footer .msc-edge g[transform^="translate"] circle { fill:var(--ring); }
+.msc-footer .msc-edge { z-index:1; }
+.msc-foot-inner { z-index:2; }
+.msc-embers { position:absolute; inset:0 0 auto 0; block-size:110px; z-index:0; pointer-events:none; mix-blend-mode:screen; }
+:root[data-theme="light"] .msc-embers { mix-blend-mode:multiply; }
+.msc-embers i { position:absolute; inline-size:40px; block-size:40px; margin:-20px 0 0 -20px; border-radius:50%; opacity:calc(.22 * var(--k));
+  background:radial-gradient(circle, var(--ember-core) 0, var(--ember-soft) 38%, transparent 70%); }
+@media (prefers-reduced-motion: no-preference) {
+  .msc-embers i { animation:msc-ember var(--t) ease-in-out infinite; animation-delay:var(--d); }
+  @keyframes msc-ember { 0% { opacity:calc(.14 * var(--k)); } 30% { opacity:calc(.32 * var(--k)); } 50% { opacity:calc(.22 * var(--k)); } 72% { opacity:calc(.4 * var(--k)); } 100% { opacity:calc(.14 * var(--k)); } }
+}
+/* the tiling: hairlines across the whole footer, quieter behind the words */
+.msc-weave { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+  -webkit-mask:radial-gradient(46% 62% at 50% 64%, rgba(0,0,0,.35), #000 75%); mask:radial-gradient(46% 62% at 50% 64%, rgba(0,0,0,.35), #000 75%); }
+.msc-weave svg { display:block; fill:none; stroke:var(--weave); stroke-width:.6; stroke-linejoin:round; stroke-linecap:round; }
+.msc-weave .lit { fill:var(--ember); stroke:none; filter:drop-shadow(0 0 3px var(--ember)); opacity:.6; }
+@media (forced-colors: active) { .msc-weave, .msc-embers { display:none; } }
