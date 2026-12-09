@@ -2013,3 +2013,21 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
 .msc-weave svg { display:block; fill:none; stroke:var(--weave); stroke-width:.6; stroke-linejoin:round; stroke-linecap:round; }
 .msc-weave .lit { fill:var(--ember); stroke:none; filter:drop-shadow(0 0 3px var(--ember)); opacity:.6; }
 @media (forced-colors: active) { .msc-weave, .msc-embers { display:none; } }
+
+/* ================= Round 22: film card fits its video (no crop); smaller member posters and PI card ================= */
+.v-A .a-film { aspect-ratio:auto; display:grid; grid-template-columns:minmax(260px, 1fr) 2.1fr; align-items:stretch; background:#07090f; }
+.a-film video.teaser { position:relative; inset:auto; grid-column:2; grid-row:1; inline-size:100%; block-size:auto; aspect-ratio:32 / 15; object-fit:cover; display:block; }
+.a-film .shade { position:relative; inset:auto; grid-column:2; grid-row:1; justify-self:start; inline-size:90px; z-index:1; background:linear-gradient(90deg, #07090f, transparent); }
+.a-film .over { grid-column:1; grid-row:1; justify-content:center; padding:28px 18px 28px 30px; }
+@media (max-width:960px) { .v-A .a-film { aspect-ratio:auto; grid-template-columns:1fr; }
+  .a-film video.teaser { grid-column:1; grid-row:1; } .a-film .shade { display:none; } .a-film .over { grid-row:2; padding:20px 22px 24px; } }
+
+
+.member-card.poster { aspect-ratio:1 / 1; }
+.poster-cap h3 { font-size:22px; }
+@media (min-width:861px) { .pi-banner.pi-film { grid-template-columns:1fr 34%; } }
+.pi-film .pi-banner-photo { min-block-size:330px; }
+.pi-film .pi-banner-content { padding:32px 8px 30px 34px; }
+.pi-film .pi-banner-name { font-size:36px; }
+.pi-film .pi-banner-bio { font-size:17px; }
+@media (max-width:560px) { .member-card.poster { aspect-ratio:4 / 4.2; } }
