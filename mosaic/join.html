@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Join MOSAIC | MOSAIC Lab</title>
-  <link rel="stylesheet" href="styles.css?v=r22">
+  <link rel="stylesheet" href="styles.css?v=r25">
   <meta name="description" content="Opportunities to join MOSAIC Lab at Plaksha University for students, research fellows, and postdoctoral researchers." />
   <meta name="author" content="MOSAIC Lab, Plaksha University" />
   <meta property="og:type" content="website" />
@@ -20,11 +20,11 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..700&display=swap"></noscript>
   <script>(function(){try{var r=document.documentElement;if(localStorage.getItem("theme")==="light"){r.setAttribute("data-theme","light");}localStorage.removeItem("motion");}catch(e){}})();</script>
   <script>window.mosaicIsLight=function(el){return document.documentElement.getAttribute("data-theme")==="light"&&!(el&&el.closest&&el.closest(".dark-island"));};</script>
-  <script src="theme-runtime.js?v=r22" defer></script>
-  <script src="nav-runtime.js?v=r22" defer></script>
-  <script src="canvas-runtime.js?v=r22" defer></script>
-  <script src="motion/page-bg.js?v=r22" defer></script>
-  <script src="motion/card-tilt.js?v=r22" defer></script>
+  <script src="theme-runtime.js?v=r25" defer></script>
+  <script src="nav-runtime.js?v=r25" defer></script>
+  <script src="canvas-runtime.js?v=r25" defer></script>
+  <script src="motion/page-bg.js?v=r25" defer></script>
+  <script src="motion/card-tilt.js?v=r25" defer></script>
   <meta name="theme-color" content="#14161c">
 </head>
 <script>
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
         obs.unobserve(e.target);
       }
     });
-  }, { threshold: 0.12 });
+  }, { rootMargin: "0px 0px 200% 0px" });
   document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
 });
 </script>
@@ -114,24 +114,20 @@ document.addEventListener("DOMContentLoaded", function () {
   <h3 class="sub-title">Why MOSAIC?</h3>
   <div class="join-why-grid">
     <div class="join-why-card">
-      <span class="join-why-icon" style="color:var(--accent1)">◎</span>
       <h4>Frontier problems</h4>
       <p>Work on real open questions, from protein structure and cryo-EM to single-cell transcriptomics. Nothing here is solved yet.</p>
     </div>
     <div class="join-why-card">
-      <span class="join-why-icon" style="color:var(--accent2)">◑</span>
       <h4>Clinical translation</h4>
       <p>Our partners span PGIMER, IISER Mohali, Panjab University and University Hospital Mannheim, giving
       you a direct path from computation to patient-relevant insight.</p>
     </div>
     <div class="join-why-card">
-      <span class="join-why-icon" style="color:var(--accent3)">◐</span>
       <h4>Open, flat culture</h4>
       <p>We value intellectual honesty, creative risk-taking, and the freedom to own your research
       direction from day one. Good ideas come from everywhere.</p>
     </div>
     <div class="join-why-card">
-      <span class="join-why-icon" style="color:var(--accent1)">◒</span>
       <h4>Built for India</h4>
       <p>We study biology through the lens of India's genetic diversity and disease burden,
       and that perspective makes the science richer and more impactful.</p>
@@ -147,7 +143,7 @@ document.addEventListener("DOMContentLoaded", function () {
     We value scientific depth over pedigree.
   </p>
   <div class="join-roles-grid">
-    <div class="join-role-card"><span class="join-role-icon">◈</span><span>Structural Biologist</span></div><div class="join-role-card"><span class="join-role-icon">◇</span><span>Image Computing Researcher</span></div><div class="join-role-card"><span class="join-role-icon">◆</span><span>AI + Multiomics Integration Scientist</span></div><div class="join-role-card"><span class="join-role-icon">◉</span><span>Computational Biologist</span></div><div class="join-role-card"><span class="join-role-icon">◎</span><span>Bioinformatics Research Trainee</span></div>
+    <div class="join-role-card"><span>Structural Biologist</span></div><div class="join-role-card"><span>Image Computing Researcher</span></div><div class="join-role-card"><span>AI + Multiomics Integration Scientist</span></div><div class="join-role-card"><span>Computational Biologist</span></div><div class="join-role-card"><span>Bioinformatics Research Trainee</span></div>
   </div>
 </section>
 
@@ -197,6 +193,6 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="msc-cr">Crafted with AI, maintained by the lab.<span class="msc-sep">&middot;</span><span class="msc-yr">&copy; 2026 MOSAIC Lab</span></div>
   </div>
 </footer>
-<script src="footer.js?v=r22" defer></script>
+<script src="footer.js?v=r25" defer></script>
 </body>
 </html>

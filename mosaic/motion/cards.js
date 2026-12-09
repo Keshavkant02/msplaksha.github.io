@@ -429,7 +429,7 @@
 
   function mount(cv, kind) {
     var A = ANIMS[kind] || (window.MosaicCardsExtra && window.MosaicCardsExtra[kind]); if (!A) return;
-    var ctx = cv.getContext("2d"), s = { mx: -1, my: -1, hover: false, it: 0, introT: 0, press: 0 }, W = 0, H = 0, on = false, id = 0, last = 0, t0 = performance.now(), awayAt = 0;
+    var ctx = cv.getContext("2d"), s = { mx: -1, my: -1, hover: false, it: 0, introT: -20, press: 0 }, W = 0, H = 0, on = false, id = 0, last = 0, t0 = performance.now(), awayAt = 0;
     var host = cv.closest(".bt, .theme-project-card, .hm-panel, .theme-block, section") || cv;
     // phones get 20 fps instead of 30: the scenes read the same and cost a third less
     var gap = matchMedia("(max-width: 700px)").matches ? 47 : 31;
@@ -461,9 +461,9 @@
     draw(performance.now(), 0.03);
     new IntersectionObserver(function (es) { es.forEach(function (e) {
       var now = performance.now();
-      if (e.isIntersecting) { if (!awayAt || now - awayAt > 4000) s.introT = (now - t0) / 1000; on = true; if (!id) id = raf(frame); } // the moment replays after you've been away
+      if (e.isIntersecting) { on = true; if (!id) id = raf(frame); }
       else { on = false; awayAt = now; }
-    }); }, { threshold: 0.25 }).observe(cv);
+    }); }, { rootMargin: "25% 0px" }).observe(cv);
   }
   window.MosaicCards = { mount: mount, pal: pal, lib: { rgb: rgb, rgba: rgba, mix: mix, clamp: clamp, ease: ease, rng: rng, ball: ball, txt: txt, group: group, blobAt: blobAt, lipids: lipids, along: along, tile: tile, ideogram: ideogram, wedge: wedge, geneModel: geneModel, baseCol: baseCol, light: light } };
 })();

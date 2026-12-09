@@ -42,6 +42,6 @@
         el.querySelectorAll(".stat b").forEach(countUp);
       }
     });
-  }, { threshold: 0.35 });
+  }, { rootMargin: "0px 0px 20% 0px" });
   cards.forEach(function (el) { io.observe(el); });
 })();

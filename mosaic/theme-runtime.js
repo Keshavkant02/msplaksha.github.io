@@ -26,7 +26,21 @@
 
 
   function syncChrome() { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = document.documentElement.getAttribute("data-theme") === "light" ? "#fbeee0" : "#14161c"; }
-  function initAll() { initThemeControl(); syncChrome(); new MutationObserver(syncChrome).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); }
+  function initAll() { initThemeControl(); syncChrome(); initLogo(); new MutationObserver(syncChrome).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); }
+
+  // Breeze: on hover a gust crosses the tree logo and each leaf swings on its own stalk. It needs the logo split into parts
+  // (media/logo/mosaic-tree-parts.svg, 34 KB gzipped), so only mouse users get it, fetched once the page is idle.
+  function initLogo() {
+    var tree = document.querySelector(".logo-tree");
+    if (!tree || !window.fetch || !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    var go = function () {
+      fetch("media/logo/mosaic-tree-parts.svg").then(function (r) { return r.ok ? r.text() : ""; }).then(function (svg) {
+        if (svg.indexOf("<svg") !== 0) return; tree.innerHTML = svg; tree.classList.add("has-parts");
+      }).catch(function () {});
+    };
+    var idle = function () { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500); };
+    if (document.readyState === "complete") idle(); else window.addEventListener("load", idle, { once: true });
+  }
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initAll, { once: true });

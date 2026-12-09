@@ -3,14 +3,45 @@
   "use strict";
 
 
-  // One shared frame loop for every ambient canvas: 30 fps, paused by the site-wide motion toggle.
-  var queue = new Map(), nextId = 1e6, loopId = 0, last = 0, paused = false, FRAME_MS = 1000 / 30;
+  // One shared frame loop for every ambient canvas: 30 fps (20 on phones), paused by the site-wide motion toggle.
+  var PHONE = !!(window.matchMedia && window.matchMedia("(max-width: 760px)").matches);
+  var queue = new Map(), nextId = 1e6, loopId = 0, last = 0, paused = false, FRAME_MS = PHONE ? 50 : 1000 / 30;
+
+  // After 20 s with no scroll, touch, pointer or key the page holds still: the canvases stop and <html data-idle>
+  // pauses the CSS loops. The next input resumes them where they stopped (callbacks get a clock without the idle time).
+  var IDLE_MS = 20000, lastInput = performance.now(), idleAt = 0, idleTotal = 0, idleTimer = 0, root = document.documentElement;
+  function checkIdle() {
+    var left = IDLE_MS - (performance.now() - lastInput);
+    if (left > 0) { idleTimer = window.setTimeout(checkIdle, left + 50); return; }
+    idleTimer = 0; idleAt = performance.now(); root.setAttribute("data-idle", "");
+  }
+  function wake() {
+    lastInput = performance.now();
+    if (!idleTimer && !idleAt) idleTimer = window.setTimeout(checkIdle, IDLE_MS + 50);
+    if (!idleAt) return;
+    idleTotal += lastInput - idleAt; idleAt = 0; last = 0; root.removeAttribute("data-idle");
+    idleTimer = window.setTimeout(checkIdle, IDLE_MS + 50);
+    if (ready && !paused && !tooSlow && queue.size && !loopId) schedule();
+  }
+  idleTimer = window.setTimeout(checkIdle, IDLE_MS + 50);
+  ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(function (type) {
+    window.addEventListener(type, wake, { passive: true, capture: true });
+  });
   var lastTick = 0, slowFrames = 0, tooSlow = false, ready = false;
 
+  // Sleep between frames instead of waking on every display refresh only to skip it: a 30 fps loop on a 60 or 120 Hz
+  // screen otherwise wakes the page (and makes the browser produce a frame) two to four times per frame it draws.
+  function schedule() {
+    if (loopId) return;
+    var wait = FRAME_MS - (performance.now() - last) - 6;
+    if (wait > 1) loopId = window.setTimeout(function () { loopId = window.requestAnimationFrame(tick); }, wait);
+    else loopId = window.requestAnimationFrame(tick);
+  }
   function tick(now) {
     loopId = 0;
     if (!ready || paused || tooSlow || !queue.size) { lastTick = 0; return; }
-    if (now - last < FRAME_MS - 2) { loopId = window.requestAnimationFrame(tick); return; }
+    if (now - last < FRAME_MS - 8) { schedule(); return; }
+    if (idleAt) { lastTick = 0; return; }
     // A device that can't paint a frame in ~90 ms for about a second can't animate smoothly:
     // hold the current frames still instead of blocking the main thread. Gaps over 1 s are tab switches or restarts.
     var gap = lastTick ? now - lastTick : 0;
@@ -21,15 +52,15 @@
     var callbacks = Array.from(queue.values());
     queue.clear();
     callbacks.forEach(function (cb) {
-      try { cb(now); } catch (err) { setTimeout(function () { throw err; }); }
+      try { cb(now - idleTotal); } catch (err) { setTimeout(function () { throw err; }); }
     });
-    if (queue.size && !loopId) loopId = window.requestAnimationFrame(tick);
+    if (queue.size && !loopId) schedule();
   }
 
   function raf(cb) {
     var id = nextId++;
     queue.set(id, cb);
-    if (!loopId && ready && !paused && !tooSlow) loopId = window.requestAnimationFrame(tick);
+    if (!loopId && ready && !paused && !tooSlow) schedule();
     return id;
   }
 
@@ -40,7 +71,7 @@
   function setPaused(value) {
     paused = !!value;
     if (!paused) { tooSlow = false; slowFrames = 0; lastTick = 0; }
-    if (ready && !paused && queue.size && !loopId) loopId = window.requestAnimationFrame(tick);
+    if (ready && !paused && queue.size && !loopId) schedule();
   }
 
   function prefersReducedMotion() {
@@ -76,7 +107,7 @@
           if (canvas._stop) canvas._stop();
         }
       });
-    }, { threshold: 0.01 }) : null;
+    }, { rootMargin: "25% 0px" }) : null;
 
     canvases.forEach(function (canvas) {
       var animation = animations[canvas.dataset.anim];
@@ -117,14 +148,14 @@
           options.stop();
         }
       });
-    }, { threshold: 0.01 });
+    }, { rootMargin: "25% 0px" });
     observer.observe(canvas);
   }
 
   // Every canvas draws its first frame at once; motion waits until the page has loaded and the browser is idle.
   function becomeReady() {
     ready = true;
-    if (!paused && queue.size && !loopId) loopId = window.requestAnimationFrame(tick);
+    if (!paused && queue.size && !loopId) schedule();
   }
   function afterLoad() {
     if (window.requestIdleCallback) window.requestIdleCallback(becomeReady, { timeout: 2000 });

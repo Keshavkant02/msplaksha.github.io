@@ -6,7 +6,7 @@ You never need to open `motion/` or `vendor/` to change content. Those folders h
 
 To check a change before pushing, run `python -m http.server 8000` in this folder and open http://localhost:8000. If a page looks unchanged, press Ctrl + Shift + R on it: browsers keep old copies.
 
-If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end of its links on all 8 pages (for example `?v=r22` to `?v=r23`). Find and replace across the pages does it in one go. Without this, people who visited before keep seeing the old look.
+If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end of its links on all 8 pages (for example `?v=r25` to `?v=r26`). Find and replace across the pages does it in one go. Without this, people who visited before keep seeing the old look.
 
 ## Photos
 
@@ -81,7 +81,7 @@ The tab names (Structure, Genomics, Imaging) and their small lines (`data-sub`) 
 
 - The film card on the home page plays a short silent loop (`media/lab-film-teaser.mp4`); "Watch the film" opens `media/lab-film-720.mp4`, which is only downloaded when someone presses it. The still image is `media/lab-film-poster.jpg`.
 - To use a new cut of the film, replace those files with new ones of the same names, keeping the film at 720p and under about 15 MB. Update the length ("2:42") in the card in `index.html`.
-- The logo is `media/logo/mosaic-tiles-*.webp` (header and home hero) plus the tab icons `icon-32.png` and `icon-180.png`.
+- The header logo is the tree in `media/logo/mosaic-tree-mask.webp`, with the tab icons `icon-32.png` and `icon-180.png`. On hover, computers with a mouse swap in `mosaic-tree-parts.svg` so each leaf can swing on its stalk. If the logo changes, regenerate both files from the new `mosaic-tree.svg`.
 
 ## Logo, phone bar and menu (round 18b)
 - The header logo is `media/logo/mosaic-tree.svg`, drawn as a mask so it takes the theme's ink colour (`--logo-ink` in `styles.css`). Replace that one file to change the logo on every page.
@@ -97,3 +97,8 @@ The tab names (Structure, Genomics, Imaging) and their small lines (`data-sub`) 
 
 ## Footer art (round 21)
 - `footer.js` draws the helix, the soft blue embers under its benzene rings, and the Penrose tiling behind the footer. Colours are CSS variables at the end of `styles.css` (`--ring`, `--ember-*`, `--weave`), one set per theme.
+- The header tree is drawn from `media/logo/mosaic-tree-mask.webp` (a 17 KB raster mask made from `mosaic-tree.svg` at 4× its largest size). If the logo changes, regenerate it from the SVG.
+
+## Motion and speed (round 25)
+- `canvas-runtime.js` runs every canvas at 30 fps (20 on phones). After 20 s with no scroll, touch, mouse or key it pauses them and sets `data-idle` on `<html>`, which pauses the CSS loops listed at the end of `styles.css`. The next input resumes everything where it stopped. To pause another endless CSS animation while idle, add its selector to that rule.
+- On phones the hero art behind the headline is drawn once and stays still.

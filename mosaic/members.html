@@ -13,19 +13,19 @@
   <meta name="twitter:card" content="summary" />
   <link rel="icon" href="media/logo/icon-32.png?v=3" type="image/png">
   <link rel="apple-touch-icon" href="media/logo/icon-180.png?v=3">
-  <link rel="stylesheet" href="styles.css?v=r22">
+  <link rel="stylesheet" href="styles.css?v=r25">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..700&display=swap"></noscript>
   <script>(function(){try{var r=document.documentElement;if(localStorage.getItem("theme")==="light"){r.setAttribute("data-theme","light");}localStorage.removeItem("motion");}catch(e){}})();</script>
   <script>window.mosaicIsLight=function(el){return document.documentElement.getAttribute("data-theme")==="light"&&!(el&&el.closest&&el.closest(".dark-island"));};</script>
-  <script src="theme-runtime.js?v=r22" defer></script>
-  <script src="nav-runtime.js?v=r22" defer></script>
-  <script src="canvas-runtime.js?v=r22" defer></script>
-  <script src="motion/page-bg.js?v=r22" defer></script>
-  <script src="motion/card-tilt.js?v=r22" defer></script>
-  <script src="motion/members.js?v=r22" defer></script>
+  <script src="theme-runtime.js?v=r25" defer></script>
+  <script src="nav-runtime.js?v=r25" defer></script>
+  <script src="canvas-runtime.js?v=r25" defer></script>
+  <script src="motion/page-bg.js?v=r25" defer></script>
+  <script src="motion/card-tilt.js?v=r25" defer></script>
+  <script src="motion/members.js?v=r25" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
         obs.unobserve(e.target);
       }
     });
-  }, { threshold: 0.12 });
+  }, { rootMargin: "0px 0px 200% 0px" });
   document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
 });
 </script>
@@ -134,11 +134,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <article class="member-card poster reveal t-systems" tabindex="0">
       <img src="members/megha.webp" alt="Megha Gupta" loading="lazy" decoding="async">
       <span class="poster-shade" aria-hidden="true"></span>
-      <a class="theme-chip" href="projects.html#systems-biology">Systems Biology &amp; Biomarkers</a>
       <div class="poster-cap">
         <h3>Megha Gupta</h3>
         <p class="role">Doctoral Researcher</p>
-        <p class="focus">ALS biomarkers</p>
       </div>
       <div class="poster-more">
         <p class="bio">Megha works on rare disease biomarker discovery, beginning from ALS. She would be integrating genomic, transcriptomic, and methylomic signals to decode early molecular signatures of neurodegeneration in ALS.</p>
@@ -153,11 +151,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <article class="member-card poster reveal t-systems" tabindex="0">
       <img src="members/kraticka.webp" alt="Kraticka Singhal" loading="lazy" decoding="async">
       <span class="poster-shade" aria-hidden="true"></span>
-      <a class="theme-chip" href="projects.html#systems-biology">Systems Biology &amp; Biomarkers</a>
       <div class="poster-cap">
         <h3>Kraticka Singhal</h3>
         <p class="role">Doctoral Researcher (Joint with PGIMER, Chd)</p>
-        <p class="focus">Heart disease multi-omics</p>
       </div>
       <div class="poster-more">
         <p class="bio">Kraticka is working on innovative multi-omics investigations, analyzing transcriptomic, proteomic, and metabolomic data in patients undergoing compromised heart function. Her investigation would aim to unveil biomarkers for Acute Coronary Syndrome and coronary atherosclerosis.</p>
@@ -172,11 +168,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <article class="member-card poster reveal t-structural" tabindex="0">
       <img src="members/keshav.webp" alt="Keshav Kant" loading="lazy" decoding="async">
       <span class="poster-shade" aria-hidden="true"></span>
-      <a class="theme-chip" href="projects.html#structural">Structural Bioinformatics</a>
       <div class="poster-cap">
         <h3>Keshav Kant</h3>
         <p class="role">Doctoral Researcher</p>
-        <p class="focus">Blood&ndash;brain barrier transporters</p>
       </div>
       <div class="poster-more">
         <p class="bio">Keshav is working on blood&ndash;brain barrier transporter modeling, where he would employ structural biology, ligand screening, and molecular dynamics to understand how transporters regulate metabolite movement across the BBB.</p>
@@ -191,11 +185,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <article class="member-card poster reveal t-systems" tabindex="0">
       <img src="members/ankit.webp" alt="Ankit Patlan" loading="lazy" decoding="async">
       <span class="poster-shade" aria-hidden="true"></span>
-      <a class="theme-chip" href="projects.html#systems-biology">Systems Biology &amp; Biomarkers</a>
       <div class="poster-cap">
         <h3>Ankit Patlan</h3>
         <p class="role">Research Fellow</p>
-        <p class="focus">Bone-marrow image AI</p>
       </div>
       <div class="poster-more">
         <p class="bio">Ankit works on image informatics and building algorithms for automated interpretation of bone-marrow histopathology, which would help understand machine-augmented interpretation. This can enable machine-augmented insights into functional biology and disease trigger events.</p>
@@ -209,11 +201,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <article class="member-card poster reveal t-systems" tabindex="0">
       <img src="members/paras.webp" alt="Paras Verma, Ph.D." loading="lazy" decoding="async">
       <span class="poster-shade" aria-hidden="true"></span>
-      <a class="theme-chip" href="projects.html#systems-biology">Systems Biology &amp; Biomarkers</a>
       <div class="poster-cap">
         <h3>Paras Verma, Ph.D.</h3>
         <p class="role">Postdoctoral Researcher</p>
-        <p class="focus">Germline cancer variants</p>
       </div>
       <div class="poster-more">
         <p class="bio">Paras is working on a germline cancer variant curation initiative, focusing on Indian population genetics. He systematically integrates literature mining, genomic datasets, and FAIR-compliant pipelines to build variant repositories that would enable comparative molecular and population-scale analyses.</p>
@@ -289,6 +279,6 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="msc-cr">Crafted with AI, maintained by the lab.<span class="msc-sep">&middot;</span><span class="msc-yr">&copy; 2026 MOSAIC Lab</span></div>
   </div>
 </footer>
-<script src="footer.js?v=r22" defer></script>
+<script src="footer.js?v=r25" defer></script>
 </body>
 </html>

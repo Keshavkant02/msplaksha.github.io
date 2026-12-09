@@ -1,4 +1,4 @@
-/* MOSAIC hero copy-card art, anchored in the card's bottom-right corner and fading toward the text. The site uses 'dendrite'; solar, contour, phyllo and moire are kept as alternatives. ~12 fps, paused off-screen, static under reduced motion. */
+/* MOSAIC hero copy-card art, anchored in the card's bottom-right corner and fading toward the text. The site uses 'dendrite'; solar, contour, phyllo and moire are kept as alternatives. ~12 fps, paused off-screen, still on phones and under reduced motion. */
 (function () {
   "use strict";
   var TAU = Math.PI * 2;
@@ -14,6 +14,7 @@
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
   function fbm(x, y, o) { var s = 0, a = 0.5, f = 1; for (var i = 0; i < (o || 4); i++) { s += a * vn(x * f, y * f); f *= 2.03; a *= 0.5; } return s; }
 
+  var SEED = {};
   var ART = {
     solar: function (c, W, H, t, C) {
       var ax = W * 0.9, ay = H * 0.96, R = Math.min(W, H) * 1.05, L = C.light;
@@ -55,15 +56,17 @@
     },
     dendrite: function (c, W, H, t, C) {
       var R = Math.min(W, H) * 1.1, MAXD = 10, P = [], tips = []; for (var q = 0; q <= MAXD; q++) P.push([]);
+      // a branch's shape (bend, spread, forks) depends only on its seed, so it is worked out once; only the sway uses time
       function br(x, y, a, len, d, seed) { if (d > MAXD || len < 2.5) return;
+        var K = SEED[seed] || (SEED[seed] = [vn(seed, 5.5) - 0.5, 0.26 + vn(seed, 3.1) * 0.3, vn(seed, 1.7), vn(seed, 2.3), vn(seed, 4.4) > 0.58, vn(seed, 6.6) > 0.68]);
         var wave = Math.sin(t * 0.55 - d * 0.6 + seed * 0.011) * 0.03 * d, a2 = a + (vn(seed * 0.37, t * 0.25) - 0.5) * 0.16 + wave,
-          x2 = x + Math.cos(a2) * len, y2 = y + Math.sin(a2) * len, bend = (vn(seed, 5.5) - 0.5) * len * 0.28,
+          x2 = x + Math.cos(a2) * len, y2 = y + Math.sin(a2) * len, bend = K[0] * len * 0.28,
           cx = (x + x2) / 2 - Math.sin(a2) * bend, cy = (y + y2) / 2 + Math.cos(a2) * bend;
         P[d].push(x, y, cx, cy, x2, y2); if (d === MAXD && (seed & 3) === 0) tips.push(x2, y2);
-        var spread = 0.26 + vn(seed, 3.1) * 0.3, r1 = vn(seed, 1.7), r2 = vn(seed, 2.3);
+        var spread = K[1], r1 = K[2], r2 = K[3];
         br(x2, y2, a2 - spread, len * (0.66 + r1 * 0.14), d + 1, seed * 2 + 1); br(x2, y2, a2 + spread * 0.9, len * (0.64 + r2 * 0.14), d + 1, seed * 2 + 2);
-        if (d < 4 && vn(seed, 4.4) > 0.58) br(x2, y2, a2 + (r1 - 0.5) * 0.3, len * 0.5, d + 2, seed * 3 + 7);
-        if (d > 1 && d < 6 && vn(seed, 6.6) > 0.68) { var mx = (x + x2) / 2, my = (y + y2) / 2; br(mx, my, a2 + (r2 > 0.5 ? 1 : -1) * (0.7 + r1 * 0.3), len * 0.34, d + 2, seed * 5 + 11); } }
+        if (d < 4 && K[4]) br(x2, y2, a2 + (r1 - 0.5) * 0.3, len * 0.5, d + 2, seed * 3 + 7);
+        if (d > 1 && d < 6 && K[5]) { var mx = (x + x2) / 2, my = (y + y2) / 2; br(mx, my, a2 + (r2 > 0.5 ? 1 : -1) * (0.7 + r1 * 0.3), len * 0.34, d + 2, seed * 5 + 11); } }
       br(W * 0.93, H * 1.02, -Math.PI * 0.62, R * 0.23, 0, 1); br(W * 0.93 + 30, H * 1.02, -Math.PI * 0.5, R * 0.16, 1, 7); br(W * 1.01, H * 0.8, -Math.PI * 0.86, R * 0.12, 2, 13);
       c.lineCap = "round";
       for (var d = 0; d <= MAXD; d++) { var A = P[d]; if (!A.length) continue; c.strokeStyle = rgba(mix(C.a, C.b, d / MAXD), C.al * (1.7 - d * 0.1)); c.lineWidth = Math.max(0.5, 3.2 - d * 0.3); c.beginPath();
@@ -81,14 +84,16 @@
 
   window.HeroArt = { mount: function (cv, kind) {
     var draw = ART[kind]; if (!draw || !cv.getContext) return;
-    var ctx = cv.getContext("2d"), W = 0, H = 0, on = false, id = 0, last = 0, t0 = performance.now(), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var ctx = cv.getContext("2d"), W = 0, H = 0, on = false, id = 0, last = 0, t = 0, reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // on phones the art sits faint in one corner, so it is drawn once and left still
+    var still = reduced || matchMedia("(max-width: 760px)").matches;
     function size() { var r = cv.getBoundingClientRect(); if (!r.width) return; var d = Math.min(1.25, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0); }
     var C = null;
     function colours() { var L = isLight(); C = { a: hex("--accent1", "#7b61ff"), b: hex("--accent2", "#3ee8b5"), al: L ? 0.46 : 0.17, light: L };
       if (L) { C.a = mix(C.a, [34, 22, 96], 0.2); C.b = mix(C.b, [6, 92, 78], 0.35); } }
-    function render(now) {
+    function render() {
       if (!W) size(); if (!W) return; if (!C) colours(); var L = C.light;
-      ctx.clearRect(0, 0, W, H); var A = draw(ctx, W, H, (now - t0) / 1000, C);
+      ctx.clearRect(0, 0, W, H); var A = draw(ctx, W, H, t, C);
       // fade toward the copy: strong in the empty corner, gone under the text. The mask only changes with size or theme, so it is drawn once.
       if (!M || M.k !== W + "x" + H + L) M = mask(A, L);
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "destination-in"; ctx.drawImage(M.cv, 0, 0); ctx.restore();
@@ -101,13 +106,14 @@
       if (W < 560) { var vg = c.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(0.6, "rgba(0,0,0,.12)"); vg.addColorStop(1, "rgba(0,0,0,.55)"); c.fillStyle = vg; c.fillRect(0, 0, W, H); }
       return { cv: m, k: W + "x" + H + L }; }
     // the shared loop paints the hero at 30 fps; drawing on the next vsync puts this in the frame between, so the two never share one
-    function frame(now) { id = 0; if (!on) return; if (now - last > 83) { last = now; requestAnimationFrame(render); } id = raf(frame); }
-    size(); render(performance.now());
-    new ResizeObserver(function () { size(); render(performance.now()); }).observe(cv);
-    new MutationObserver(function () { colours(); render(performance.now()); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    if (reduced) return;
-    var inView = false; function gate() { on = inView && !document.hidden; if (on && !id) id = raf(frame); }
-    new IntersectionObserver(function (es) { es.forEach(function (e) { inView = e.isIntersecting; gate(); }); }, { threshold: 0.05 }).observe(cv);
+    // its clock advances by frame gaps of at most 0.2 s, so a pause never makes the art jump
+    function frame(now) { id = 0; if (!on) return; if (now - last > 83) { t += Math.min(now - (last || now), 200) / 1000; last = now; requestAnimationFrame(render); } id = raf(frame); }
+    size(); render();
+    new ResizeObserver(function () { size(); render(); }).observe(cv);
+    new MutationObserver(function () { colours(); render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    if (still) return;
+    var inView = false; function gate() { on = inView && !document.hidden; if (!on) last = 0; if (on && !id) id = raf(frame); }
+    new IntersectionObserver(function (es) { es.forEach(function (e) { inView = e.isIntersecting; gate(); }); }, { rootMargin: "25% 0px" }).observe(cv);
     document.addEventListener("visibilitychange", gate);
   } };
 })();

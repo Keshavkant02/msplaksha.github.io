@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MOSAIC Lab &mdash; Molecular Omics, Structure &amp; Image Computing</title>
-  <link rel="stylesheet" href="styles.css?v=r22">
-  <link rel="stylesheet" href="motion/home.css?v=r22">
+  <link rel="stylesheet" href="styles.css?v=r25">
+  <link rel="stylesheet" href="motion/home.css?v=r25">
   <meta name="description" content="MOSAIC Lab at Plaksha University studies molecular omics, protein structure, molecular dynamics, and machine learning for molecular biology to tackle pressing health challenges." />
   <meta name="author" content="MOSAIC Lab, Plaksha University" />
   <meta property="og:type" content="website" />
@@ -21,10 +21,10 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..700&display=swap"></noscript>
   <script>(function(){try{var r=document.documentElement;if(localStorage.getItem("theme")==="light"){r.setAttribute("data-theme","light");}localStorage.removeItem("motion");}catch(e){}})();</script>
   <script>window.mosaicIsLight=function(el){return document.documentElement.getAttribute("data-theme")==="light"&&!(el&&el.closest&&el.closest(".dark-island"));};</script>
-  <script src="theme-runtime.js?v=r22" defer></script>
-  <script src="nav-runtime.js?v=r22" defer></script>
-  <script src="canvas-runtime.js?v=r22" defer></script>
-  <script src="motion/page-bg.js?v=r22" defer></script>
+  <script src="theme-runtime.js?v=r25" defer></script>
+  <script src="nav-runtime.js?v=r25" defer></script>
+  <script src="canvas-runtime.js?v=r25" defer></script>
+  <script src="motion/page-bg.js?v=r25" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -75,7 +75,7 @@ document.addEventListener("DOMContentLoaded", function () {
         obs.unobserve(e.target);
       }
     });
-  }, { threshold: 0.12 });
+  }, { rootMargin: "0px 0px 200% 0px" });
   document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
 });
 </script>
@@ -115,23 +115,13 @@ document.addEventListener("DOMContentLoaded", function () {
 <section class="hero">
   <div class="hero-card">
     <canvas class="hero-flow" aria-hidden="true"></canvas>
-    <div class="hero-initial">
-      <span class="hero-logo" role="img" aria-label="MOSAIC Lab logo"></span>
-      <h1 class="hero-h1">Molecular Omics, Structure &amp; <span class="grad">Image Computing</span></h1>
-    </div>
+    <h1 class="hero-h1">Molecular Omics, Structure &amp; <span class="grad">Image Computing</span></h1>
     <p class="lead">We study how genes, proteins, and cells work together, and what goes wrong in disease. Using AI, structural biology, and multi-scale data, we build tools that address India&#x27;s most pressing health challenges.</p>
     <div class="cta-row">
       <a class="btn" href="join.html">Join MOSAIC</a>
       <a class="btn btn-outline" href="projects.html">Our Research</a>
     </div>
-    <ul class="hero-caps">
-      <li><span class="cd"></span>Integrating omics, structure, and imaging</li>
-      <li><span class="cd"></span>From single molecules to whole populations</li>
-      <li><span class="cd"></span>AI-driven molecular and phenotypic interpretation</li>
-      <li><span class="cd"></span>Grounded in India&#x27;s disease burden and genetic diversity</li>
-    </ul>
     <div class="hero-meta">
-      <span class="oroles"><span class="pulse"></span>Open roles &mdash; stay tuned</span>
       <a href="https://github.com/msplaksha" target="_blank" rel="noopener">GitHub &rarr;</a>
     </div>
   </div>
@@ -236,9 +226,9 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 </script>
-<script src="motion/hero-art.js?v=r22" defer></script>
+<script src="motion/hero-art.js?v=r25" defer></script>
 <script>addEventListener("DOMContentLoaded", function () { var cv = document.querySelector(".hero-flow"); if (cv && window.HeroArt) HeroArt.mount(cv, "dendrite"); });</script>
-<script type="module" src="vendor/ui-sdk/web/segmented-control.js?v=r22"></script>
+<script type="module" src="vendor/ui-sdk/web/segmented-control.js?v=r25"></script>
 
 
 <section class="home-bento" aria-labelledby="bento-title">
@@ -247,7 +237,7 @@ document.addEventListener("DOMContentLoaded", function () {
   <article class="bt a-story dark-island">
     <canvas class="fill motion-card" data-kind="dogma"></canvas>
     <div class="over">
-      <span class="kicker">MOSAIC in motion</span>
+      <span class="kicker">Research</span>
       <h3 class="grad-h"><a class="card-link" href="projects.html">Every molecule tells a story</a></h3>
       <p style="max-width:46ch">We work where structural biology, machine learning and systems biology meet. From a single protein's shape to a population's disease risk, we trace biology across every scale.</p>
       <span class="more">Explore the research →</span>
@@ -280,7 +270,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="avatars"><img src="members/thumbs/Monika.webp" alt="Monika Sharma, Ph.D." data-role="Principal Investigator" width="80" height="80" loading="lazy"><img src="members/thumbs/megha.webp" alt="Megha Gupta" data-role="Doctoral Researcher" width="80" height="80" loading="lazy"><img src="members/thumbs/kraticka.webp" alt="Kraticka Singhal" data-role="Doctoral Researcher, joint with PGIMER" width="80" height="80" loading="lazy"><img src="members/thumbs/keshav.webp" alt="Keshav Kant" data-role="Doctoral Researcher" width="80" height="80" loading="lazy"><img src="members/thumbs/ankit.webp" alt="Ankit Patlan" data-role="Research Fellow" width="80" height="80" loading="lazy"><img src="members/thumbs/paras.webp" alt="Paras Verma, Ph.D." data-role="Postdoctoral Researcher" width="80" height="80" loading="lazy"></div>
   </article>
   <article class="bt a-join">
-    <span class="kicker">Open roles: stay tuned</span>
+    <span class="kicker">Positions</span>
     <h3><a class="card-link" href="join.html">Join MOSAIC</a></h3>
     <p>PhD, postdoc and intern positions in computational biology.</p>
     <span class="more">How to apply →</span>
@@ -361,15 +351,14 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="msc-cr">Crafted with AI, maintained by the lab.<span class="msc-sep">&middot;</span><span class="msc-yr">&copy; 2026 MOSAIC Lab</span></div>
   </div>
 </footer>
-<script src="motion/cards.js?v=r22" defer></script>
-<script src="motion/genome.js?v=r22" defer></script>
-<script src="motion/transporter.js?v=r22" defer></script>
-<script src="motion/card-tilt.js?v=r22" defer></script>
-<script src="motion/film.js?v=r22" defer></script>
-  <script src="motion/hero-logo.js?v=r22" defer></script>
-  <script src="motion/showcase-swipe.js?v=r22" defer></script>
-<script type="module" src="motion/home-hero.js?v=r22"></script>
-<script type="module" src="motion/home-cards.js?v=r22"></script>
-<script src="footer.js?v=r22" defer></script>
+<script src="motion/cards.js?v=r25" defer></script>
+<script src="motion/genome.js?v=r25" defer></script>
+<script src="motion/transporter.js?v=r25" defer></script>
+<script src="motion/card-tilt.js?v=r25" defer></script>
+<script src="motion/film.js?v=r25" defer></script>
+  <script src="motion/showcase-swipe.js?v=r25" defer></script>
+<script type="module" src="motion/home-hero.js?v=r25"></script>
+<script type="module" src="motion/home-cards.js?v=r25"></script>
+<script src="footer.js?v=r25" defer></script>
 </body>
 </html>

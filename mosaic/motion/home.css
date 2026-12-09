@@ -13,7 +13,7 @@
 .a-people:hover .avatars img { margin-left: 2px; }
 .a-people:hover .avatars img:hover { transform: translateY(-6px) scale(1.12); }
 .a-news.moment img, .a-news2.moment img { animation: kb 1.4s ease-out both; }
-@keyframes kb { from { transform: scale(1.12); filter: saturate(.4) blur(2px); } }
+@keyframes kb { from { transform: scale(1.04); } }
 .pcard.moment .theme-project-title { animation: slidein .7s ease-out both; }
 @keyframes slidein { from { transform: translateX(-12px); opacity:0 } }
 @media (prefers-reduced-motion: reduce) { .moment *, .moment { animation: none !important; } }
@@ -32,7 +32,7 @@
 [data-theme="light"] .hm-say .ion.na { background:#8464ec; } [data-theme="light"] .hm-say .ion.cl { background:#28aa64; }
 html.home-fx .bento .bt { animation:none; }
 .home-fx .bento .bt { position:relative; isolation:isolate; transition:transform 160ms cubic-bezier(.23,1,.32,1), opacity 420ms cubic-bezier(.23,1,.32,1), translate 520ms cubic-bezier(.23,1,.32,1), filter 420ms ease; }
-.home-fx .bento .bt[data-pre] { opacity:0; translate:0 14px; filter:blur(4px); }
+.home-fx .bento .bt[data-pre] { opacity:0; translate:0 14px; }
 .home-fx .bento .bt::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity 220ms ease;
   background:radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent1) 13%, transparent), transparent 62%); }
 .home-fx .bento .bt::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; padding:1px; opacity:0; transition:opacity 220ms ease;

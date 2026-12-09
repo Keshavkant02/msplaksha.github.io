@@ -250,7 +250,20 @@
       return { p: p, a: a, m: moving };
     }
     // shaded sphere (CPK style) with the element symbol and charge
+    // Ions and GABA look the same every frame (only position, angle and fade change), so each is drawn once into a
+    // small sprite at the canvas's pixel density and stamped; the gradients and blurred text shadows were most of a frame.
+    var sprites = {};
+    function sprite(key, w, h, paint) {
+      var c = sprites[key]; if (c && c._dpr === dpr) return c;
+      c = sprites[key] = document.createElement("canvas"); c._dpr = dpr; c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr);
+      var keep = ctx; ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); paint(); ctx = keep; return c;
+    }
+    function labelS(P, s, x, y) { var w = s.length * 9 + 12, sp = sprite("lab" + s + P.text, w, 16, function () { label(ctx, P, s, 0, 12); }); ctx.drawImage(sp, x, y - 12, w, 16); }
     function ion(P, x, y, r, col, sym, ch, a) {
+      if (a <= 0) return; var R = r + 4, sp = sprite("ion" + sym + col.join() + r.toFixed(2) + isLight(), R * 2, R * 2, function () { ionDraw(P, R, R, r, col, sym, ch, 1); });
+      ctx.globalAlpha = a; ctx.drawImage(sp, x - R, y - R, R * 2, R * 2); ctx.globalAlpha = 1;
+    }
+    function ionDraw(P, x, y, r, col, sym, ch, a) {
       ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, r + 1.2, 0, TAU); ctx.fillStyle = rgb(P.line); ctx.fill();
       var gr = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.08, x, y, r); gr.addColorStop(0, rgb(mix(col, P.white, 0.6))); gr.addColorStop(0.5, rgb(col)); gr.addColorStop(1, rgb(mix(col, P.black, 0.38)));
       ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = gr; ctx.fill();
@@ -260,6 +273,11 @@
     }
     // GABA as a skeletal formula: H3N+ – CH2 – CH2 – CH2 – C(=O)O−
     function gabaSkel(P, g, x, y, ang, a) {
+      if (a <= 0) return; var b0 = Math.max(9.5, g.sc * 3.3) * (opts.gabaSize || 1), E = b0 * 4.2;
+      var sp = sprite("gaba" + b0.toFixed(2) + isLight(), E * 2, E * 2, function () { gabaSkelDraw(P, g, E, E, 0, 1); });
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(ang); ctx.drawImage(sp, -E, -E, E * 2, E * 2); ctx.restore(); ctx.globalAlpha = 1;
+    }
+    function gabaSkelDraw(P, g, x, y, ang, a) {
       var b = Math.max(9.5, g.sc * 3.3) * (opts.gabaSize || 1), c30 = Math.cos(Math.PI / 6), s30 = 0.5, vx = [], light = isLight();
       for (var i = 0; i < 5; i++) vx.push([i * b * c30, (i % 2 ? -1 : 0) * b * s30]);
       var cx0 = vx[4][0] / 2 + b * 0.25, cy0 = -b * 0.2;
@@ -321,7 +339,7 @@
       drawGhost(P, g, rot, amp);
       ctx.globalAlpha = ease(fi * 1.6); ctx.drawImage(mem.front, 0, 0, W, H); ctx.globalAlpha = 1;
       if (fi >= 1) { drawArrows(P, g, rot, amp); drawLigands(P, g, st, t); }
-      label(ctx, P, "extracellular", 14, 66); label(ctx, P, "cytoplasm", 14, Math.min(H - 150, g.cy + (HEADY * LS() + 14) * g.sc));
+      labelS(P, "extracellular", 14, 66); labelS(P, "cytoplasm", 14, Math.min(H - 150, g.cy + (HEADY * LS() + 14) * g.sc));
       var s2 = stepOf(u), ph = phaseOf(u); if (s2 + ph !== lastStep) { lastStep = s2 + ph; if (opts.onState) opts.onState(s2, ph); }
       if (opts.onFrame) opts.onFrame(u, w, act, ph);
     }
@@ -353,7 +371,7 @@
     var api = { goTo: goTo, resetView: function () { wYaw = -vYaw * 2; wPitch = -vPitch * 2; }, replay: function () { intro = 0; }, redraw: function () { band = null; fit(); draw(30, 0); }, state: function () { return stepOf(u); }, phase: function () { return phaseOf(u); }, u: function () { return u; } };
     if (reduced()) { u = REST.occ; mode = "hold"; hold = performance.now() + 1e9; draw(30, 0); return api; }
     new IntersectionObserver(function (es) { es.forEach(function (e) { var now = performance.now();
-      if (e.isIntersecting) { on = true; last = 0; if (!id) id = raf(frame); } else { on = false; awayAt = now; } }); }, { threshold: 0.2 }).observe(host);
+      if (e.isIntersecting) { on = true; last = 0; if (!id) id = raf(frame); } else { on = false; awayAt = now; } }); }, { rootMargin: "25% 0px" }).observe(host);
     return api;
   } };
 })();
