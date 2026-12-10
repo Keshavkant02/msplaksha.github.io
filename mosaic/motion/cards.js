@@ -52,13 +52,16 @@
   // Text is drawn once into a small off-page canvas and stamped from then on. Setting a font on a canvas that is on the page
   // makes the browser bring the page's styles up to date first, and the card tilt changes them on every mouse move, so each
   // label used to cost a full style pass (~2.5 ms). Off-page canvases have no page styles to wait for.
+  // the scenes are drawn on the processor: on integrated graphics, dozens of small canvases each redrawn 30 times a second
+  // kept the graphics chip busy enough that a hover waited 100+ ms to show; the frame budget in canvas-runtime.js bounds the CPU cost
+  var CPU = { willReadFrequently: true };
   var TXT = new Map(), TXT_DPR = Math.min(2, window.devicePixelRatio || 1), MEASURE = document.createElement("canvas").getContext("2d");
   function measure(s, font) { if (MEASURE.font !== font) MEASURE.font = font; return MEASURE.measureText(s).width; }
   function txt(c, s, x, y, size, col, align, weight, family) {
     var key = s + "|" + size + "|" + (weight || 600) + "|" + col + "|" + (family || ""), sp = TXT.get(key);
     if (!sp) {
       if (TXT.size > 600) TXT.clear();
-      var font = (weight || 600) + " " + size + "px " + (family || "Inter, system-ui, sans-serif"), m = document.createElement("canvas").getContext("2d");
+      var font = (weight || 600) + " " + size + "px " + (family || "Inter, system-ui, sans-serif"), m = document.createElement("canvas").getContext("2d", CPU);
       m.font = font; var w = Math.ceil(m.measureText(s).width) + 4, h = Math.ceil(size * 1.6) + 4;
       m.canvas.width = w * TXT_DPR; m.canvas.height = h * TXT_DPR; m.scale(TXT_DPR, TXT_DPR); m.font = font; m.fillStyle = col; m.textBaseline = "alphabetic"; m.fillText(s, 2, Math.ceil(size * 1.15) + 2);
       sp = { cv: m.canvas, w: w, h: h, base: Math.ceil(size * 1.15) + 2, ready: document.fonts ? document.fonts.check(font) : true }; TXT.set(key, sp);
@@ -356,7 +359,7 @@
     for (var q2 = 0; q2 < 120; q2++) { var a2 = r() * TAU, d2 = Math.sqrt(r()) * ne.r; g.fillStyle = "rgba(200,140,180,.5)"; g.fillRect(ne.x + Math.cos(a2) * d2, ne.y + Math.sin(a2) * d2, 1, 1); }
     nucleus(ne.x, ne.y, 4, true, [[ne.x - 5, ne.y - 2, 3.8], [ne.x + 1, ne.y + 3, 3.6], [ne.x + 6, ne.y - 2, 3.4]]);
     var im = g.getImageData(0, 0, N, N), d = im.data; for (var k = 0; k < d.length; k += 4) { var nz = (r() - 0.5) * 14; d[k] += nz; d[k + 1] += nz; d[k + 2] += nz; } g.putImageData(im, 0, 0);
-    var out = document.createElement("canvas"); out.width = out.height = N; var o = out.getContext("2d"); o.filter = "blur(0.7px)"; o.drawImage(cv, 0, 0); o.filter = "none";
+    var out = document.createElement("canvas"); out.width = out.height = N; var o = out.getContext("2d", CPU); o.filter = "blur(0.7px)"; o.drawImage(cv, 0, 0); o.filter = "none";
     var vg = o.createRadialGradient(N / 2, N / 2, N * 0.35, N / 2, N / 2, N * 0.75); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(60,40,50,.28)"); o.fillStyle = vg; o.fillRect(0, 0, N, N);
     return { cv: out, cells: cells };
   }
@@ -371,9 +374,9 @@
     var pool = function (m) { var o = new Float32Array(64); for (var y = 0; y < 8; y++) for (var x = 0; x < 8; x++) o[y * 8 + x] = Math.max(m[(2 * y) * N + 2 * x], m[(2 * y) * N + 2 * x + 1], m[(2 * y + 1) * N + 2 * x], m[(2 * y + 1) * N + 2 * x + 1]); return o; };
     var p = f1.map(pool), f2 = [function (i) { return p[0][i] * 1.3; }, function (i) { return (p[1][i] + p[2][i]) * 0.8; }, function (i) { return p[0][i] * (p[1][i] + p[2][i]) * 2.2; }, function (i) { return p[3][i] - p[0][i] * 0.8; }]
       .map(function (fn) { var m = new Float32Array(64); for (var i = 0; i < 64; i++) m[i] = clamp(fn(i), 0, 1); return m; });
-    function heat(m, n) { var h = document.createElement("canvas"); h.width = h.height = n; var x = h.getContext("2d"), im = x.createImageData(n, n); for (var i = 0; i < n * n; i++) { var col = viridis(m[i]); im.data[i * 4] = col[0]; im.data[i * 4 + 1] = col[1]; im.data[i * 4 + 2] = col[2]; im.data[i * 4 + 3] = 255; } x.putImageData(im, 0, 0); return h; }
+    function heat(m, n) { var h = document.createElement("canvas"); h.width = h.height = n; var x = h.getContext("2d", CPU), im = x.createImageData(n, n); for (var i = 0; i < n * n; i++) { var col = viridis(m[i]); im.data[i * 4] = col[0]; im.data[i * 4 + 1] = col[1]; im.data[i * 4 + 2] = col[2]; im.data[i * 4 + 3] = 255; } x.putImageData(im, 0, 0); return h; }
     var cam = new Float32Array(64), bc = sm.cells[0]; for (var y = 0; y < 8; y++) for (var x = 0; x < 8; x++) { var dx = (x + 0.5) * 16 - bc.x, dy = (y + 0.5) * 16 - bc.y; cam[y * 8 + x] = clamp(Math.exp(-(dx * dx + dy * dy) / (2 * 16 * 16)) * 1.1 * (0.6 + p[0][y * 8 + x] * 0.6), 0, 1); }
-    var camC = document.createElement("canvas"); camC.width = camC.height = 8; var cx = camC.getContext("2d"), ci = cx.createImageData(8, 8);
+    var camC = document.createElement("canvas"); camC.width = camC.height = 8; var cx = camC.getContext("2d", CPU), ci = cx.createImageData(8, 8);
     for (var j = 0; j < 64; j++) { var v = cam[j], col = mix([60, 20, 120], [255, 200, 40], v); ci.data[j * 4] = col[0]; ci.data[j * 4 + 1] = col[1]; ci.data[j * 4 + 2] = col[2]; ci.data[j * 4 + 3] = Math.round(255 * clamp(v * 1.2 - 0.15, 0, 1)); } cx.putImageData(ci, 0, 0);
     s.c2 = { img: sm.cv, f1: f1, f2: f2, h1: f1.map(function (m) { return heat(m, 16); }), h2: f2.map(function (m) { return heat(m, 8); }), cam: camC, dense: Array.from({ length: 8 }, function (_, i) { return 0.25 + 0.75 * Math.abs(Math.sin(i * 2.3 + 1)); }) };
     s.grad = Array.from({ length: 200 }, function (_, i) { return Math.abs(Math.sin(i * 12.9898) * 43758.5453 % 1); }); s.loss = s.loss || []; s.iter = s.iter || 0;
@@ -447,7 +450,7 @@
 
   function mount(cv, kind) {
     var A = ANIMS[kind] || (window.MosaicCardsExtra && window.MosaicCardsExtra[kind]); if (!A) return;
-    var ctx = cv.getContext("2d"), s = { mx: -1, my: -1, hover: false, it: 0, introT: -20, press: 0 }, W = 0, H = 0, on = false, id = 0, last = 0, t0 = performance.now(), awayAt = 0;
+    var ctx = cv.getContext("2d", CPU), s = { mx: -1, my: -1, hover: false, it: 0, introT: -20, press: 0 }, W = 0, H = 0, on = false, id = 0, last = 0, t0 = performance.now(), awayAt = 0;
     var host = cv.closest(".bt, .theme-project-card, .hm-panel, .theme-block, section") || cv;
     // phones get 20 fps instead of 30: the scenes read the same and cost a third less
     var gap = matchMedia("(max-width: 700px)").matches ? 47 : 31;

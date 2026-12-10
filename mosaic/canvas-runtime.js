@@ -8,6 +8,19 @@
   var BASE_MS = PHONE ? 50 : 1000 / 30, queue = new Map(), nextId = 1e6, loopId = 0, last = 0, paused = false, FRAME_MS = BASE_MS;
   // One frame spends at most ~9 ms on canvases; the rest draw on the next display frame, so input is never stuck behind them.
   var carry = null;
+  // A pointer arriving on a card (or a link or button), and any press, gets the next frame to itself: the canvases wait
+  // ~2 frames so the hover or press reaches the screen without queuing behind their drawing.
+  var holdUntil = 0;
+  function hold(e) {
+    if (e.pointerType === "touch") return;
+    if (e.type === "pointerover") {
+      var el = e.target.closest && e.target.closest(".pcard, a, button, [role=button]");
+      if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+    }
+    holdUntil = performance.now() + 34;
+  }
+  window.addEventListener("pointerover", hold, { passive: true, capture: true });
+  window.addEventListener("pointerdown", hold, { passive: true, capture: true });
 
   // After 20 s with no scroll, touch, pointer or key the page holds still: the canvases stop and <html data-idle>
   // pauses the CSS loops. The next input resumes them where they stopped (callbacks get a clock without the idle time).
@@ -41,6 +54,12 @@
   }
   function tick(now) {
     loopId = 0;
+    var wait = holdUntil - performance.now();
+    if (wait > 0) {
+      if (carry) { carry.forEach(function (e) { queue.set(e[0], e[1]); }); carry = null; }
+      loopId = window.setTimeout(function () { loopId = window.requestAnimationFrame(tick); }, wait);
+      return;
+    }
     if (carry) {
       var later = carry; carry = null;
       if (ready && !paused && !tooSlow && !idleAt) { run(later, now); return; }

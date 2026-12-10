@@ -89,6 +89,9 @@
       var k=+g[i].parentNode.getAttribute("opacity")||1;
       h+='<i style="left:'+m[1]+'px;top:'+m[2]+'px;--k:'+k+';--t:'+(16+R()*14).toFixed(1)+'s;--d:'+(-R()*30).toFixed(1)+'s"></i>'; }
     layer.innerHTML=h;
+    // they breathe only while the footer is on screen: 38 running animations kept the compositor drawing on every page
+    if(!layer.dataset.io && "IntersectionObserver" in window){ layer.dataset.io="1"; layer.classList.add("off");
+      new IntersectionObserver(function(es){ es.forEach(function(e){ layer.classList.toggle("off",!e.isIntersecting); }); }).observe(layer); }
   }
   // ---- woven art (picked from prototype r21): a Penrose rhombus tiling behind the whole footer, drawn once per width ----
   function penrose(w,h){

@@ -1,4 +1,4 @@
-/* MOSAIC cards, on every page: a spring-driven tilt toward the pointer and press, and the pointer position for the card light and edge (styles.css).
+/* MOSAIC cards, on every page: a spring-driven tilt toward the pointer and press, and the one card light and edge (styles.css) that follows the pointer.
    "Float" (prototype r19): every card tilts; wide cards tilt less so big panels do not swing.
    The spring only runs while a card moves, so idle cards cost nothing. */
 (function () {
@@ -6,11 +6,14 @@
   var scrollGen = 0; addEventListener("scroll", function () { scrollGen++; }, { passive: true, capture: true }); addEventListener("resize", function () { scrollGen++; });
   var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   var cards = document.querySelectorAll(".bt, .theme-project-card, .member-card, .alumni-card, .pi-banner, .collab-card, .join-why-card, .join-role-card, .update-card, .pub-item, .theme-block, .join-hero-section, .about-section");
+  // one light for the whole page, moved into the card the pointer enters: a pair in every card kept dozens of large
+  // layers alive on the graphics chip, and that alone delayed hovers by tens of milliseconds on integrated graphics
+  var softBox = null, edgeBox = null, soft = null, edge = null;
+  if (fine) { softBox = document.createElement("span"); softBox.className = "fx-soft"; softBox.setAttribute("aria-hidden", "true"); softBox.append(document.createElement("i"));
+    edgeBox = softBox.cloneNode(true); edgeBox.className = "fx-edge"; soft = softBox.firstChild; edge = edgeBox.firstChild; }
   cards.forEach(function (el) {
     el.classList.add("pcard"); if (!el.classList.contains("bt")) el.classList.add("fx-card");
-    var soft = null, edge = null, w = 0, h = 0;
-    if (fine) { soft = document.createElement("span"); soft.className = "fx-soft"; soft.setAttribute("aria-hidden", "true"); soft.append(document.createElement("i"));
-      edge = soft.cloneNode(true); edge.className = "fx-edge"; el.append(soft, edge); soft = soft.firstChild; edge = edge.firstChild; }
+    var w = 0, h = 0;
     var st = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, p: 1, vp: 0, tp: 1, run: false, last: 0 };
     function tick(now) {
       var dt = Math.min(0.05, (now - (st.last || now)) / 1000) || 0.016; st.last = now;
@@ -26,11 +29,18 @@
     function kick() { if (!st.run) { st.run = true; requestAnimationFrame(tick); } }
     // the card box is measured once per hover (and after a scroll): measuring on every move forced a layout, and the tilt itself skewed it
     var box = null, boxGen = -1;
-    el.addEventListener("pointerenter", function () { box = null; w = el.offsetWidth; h = el.offsetHeight; });
+    function light(e) {
+      var r = box, t = "translate(" + ((e.clientX - r.left) / r.width * w).toFixed(1) + "px," + ((e.clientY - r.top) / r.height * h).toFixed(1) + "px)";
+      soft.style.transform = t; edge.style.transform = t;
+    }
+    el.addEventListener("pointerenter", function (e) {
+      w = el.offsetWidth; h = el.offsetHeight; box = el.getBoundingClientRect(); boxGen = scrollGen;
+      if (soft && e.pointerType !== "touch") { light(e); if (softBox.parentNode !== el) el.append(softBox, edgeBox); }
+    });
     el.addEventListener("pointermove", function (e) {
       if (!box || boxGen !== scrollGen) { box = el.getBoundingClientRect(); boxGen = scrollGen; }
       var r = box, x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      if (soft) { var t = "translate(" + (x * w).toFixed(1) + "px," + (y * h).toFixed(1) + "px)"; soft.style.transform = t; edge.style.transform = t; }
+      if (soft && softBox.parentNode === el) light(e);
       if (!reduced && fine && !el.querySelector("canvas")) { var k = Math.max(0.25, Math.min(1, 420 / r.width)); st.tx = (0.5 - y) * 6 * k; st.ty = (x - 0.5) * 7 * k; kick(); }
     });
     el.addEventListener("pointerleave", function () { st.tx = 0; st.ty = 0; st.tp = 1; if (!reduced) kick(); });

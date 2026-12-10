@@ -2025,6 +2025,7 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
 .hero-h1 .grad { animation-timing-function:steps(330); }
 /* After 20 s without input canvas-runtime.js sets data-idle on <html>: the endless CSS loops hold still until the reader moves. */
 :root[data-idle] :is(.hero-h1 .grad, .msc-embers i, .hero-meta .pulse::after, .brand-wordmark::after) { animation-play-state:paused; }
+.msc-embers.off i { animation-play-state:paused; }
 
 /* Tree logo, Breeze (theme-runtime.js swaps in the split SVG for mouse users): a gust crosses the crown left to right and each
    leaf swings on the point where it meets its branch, then settles. Plays on hover or keyboard focus; never loops. */
@@ -2042,10 +2043,12 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
 .pcard > .fx-edge { z-index:5; padding:1px; -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
 .theme-project-card > .fx-soft { z-index:3; }
 .pcard > :is(.fx-soft, .fx-edge) > i { position:absolute; inset-block-start:0; inset-inline-start:0; translate:-50% -50%; border-radius:50%; will-change:transform; }
-.pcard > .fx-soft > i { inline-size:840px; block-size:840px; background:radial-gradient(closest-side, color-mix(in srgb, var(--accent1) 13%, transparent), transparent 62%); }
-.pcard > .fx-edge > i { inline-size:520px; block-size:520px; background:radial-gradient(closest-side, color-mix(in srgb, var(--accent1) 70%, transparent), transparent 70%); }
+.pcard > .fx-soft > i { inline-size:540px; block-size:540px; background:radial-gradient(closest-side, color-mix(in srgb, var(--accent1) 13%, transparent), transparent 96.4%); }
+.pcard > .fx-edge > i { inline-size:380px; block-size:380px; background:radial-gradient(closest-side, color-mix(in srgb, var(--accent1) 70%, transparent), transparent 95.8%); }
 @media (hover: hover) and (pointer: fine) {
   .pcard:hover > :is(.fx-soft, .fx-edge) { opacity:1; transition-duration:80ms; }
+  /* the one light is moved into the card on enter, so it fades in from nothing */
+  @starting-style { .pcard:hover > :is(.fx-soft, .fx-edge) { opacity:0; } }
   .pcard:not(:has(canvas)):hover { will-change:transform; }
 }
 /* Cards with a live drawing only lift: a 3D tilt made the graphics card re-render the whole card on every frame of its drawing,

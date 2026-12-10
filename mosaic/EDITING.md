@@ -6,7 +6,7 @@ You never need to open `motion/` or `vendor/` to change content. Those folders h
 
 To check a change before pushing, run `python -m http.server 8000` in this folder and open http://localhost:8000. If a page looks unchanged, press Ctrl + Shift + R on it: browsers keep old copies.
 
-If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end of its links on all 8 pages (for example `?v=r27` to `?v=r28`). Find and replace across the pages does it in one go. Without this, people who visited before keep seeing the old look.
+If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end of its links on all 8 pages (for example `?v=r28` to `?v=r29`). Find and replace across the pages does it in one go. Without this, people who visited before keep seeing the old look.
 
 ## Photos
 
@@ -102,3 +102,7 @@ The tab names (Structure, Genomics, Imaging) and their small lines (`data-sub`) 
 ## Motion and speed (round 25)
 - `canvas-runtime.js` runs every canvas at 30 fps (20 on phones). After 20 s with no scroll, touch, mouse or key it pauses them and sets `data-idle` on `<html>`, which pauses the CSS loops listed at the end of `styles.css`. The next input resumes everything where it stopped. To pause another endless CSS animation while idle, add its selector to that rule.
 - On phones the hero art behind the headline is drawn once and stays still.
+- Card drawings (`motion/cards.js`) are drawn on the processor (`getContext("2d", { willReadFrequently: true })`). Drawn on the graphics chip, dozens of small canvases kept integrated graphics busy enough that hovers took 100+ ms to show. Give any new card canvas, and any canvas it copies from, the same option.
+- When the pointer enters a card, link or button, or presses, the canvases skip about two frames so the hover shows first (`hold` in `canvas-runtime.js`).
+- The page has one card light (`.fx-soft`/`.fx-edge` in `styles.css`), moved into the card the pointer enters by `motion/card-tilt.js`. Don't give every card its own: each one is a large layer on the graphics chip.
+- An endless CSS animation should stop when its element is off screen. See the footer embers in `footer.js` (class `off`).
