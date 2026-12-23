@@ -6,7 +6,7 @@ You never need to open `motion/` or `vendor/` to change content. Those folders h
 
 To check a change before pushing, run `python -m http.server 8000` in this folder and open http://localhost:8000. If a page looks unchanged, press Ctrl + Shift + R on it: browsers keep old copies.
 
-If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end of its links on all 8 pages (for example `?v=r28` to `?v=r29`). Find and replace across the pages does it in one go. Without this, people who visited before keep seeing the old look.
+If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end of its links on all 8 pages (for example `?v=r29` to `?v=r30`). Find and replace across the pages does it in one go. Without this, people who visited before keep seeing the old look.
 
 ## Photos
 
@@ -106,3 +106,9 @@ The tab names (Structure, Genomics, Imaging) and their small lines (`data-sub`) 
 - When the pointer enters a card, link or button, or presses, the canvases skip about two frames so the hover shows first (`hold` in `canvas-runtime.js`).
 - The page has one card light (`.fx-soft`/`.fx-edge` in `styles.css`), moved into the card the pointer enters by `motion/card-tilt.js`. Don't give every card its own: each one is a large layer on the graphics chip.
 - An endless CSS animation should stop when its element is off screen. See the footer embers in `footer.js` (class `off`).
+
+## Homepage scripts and fonts (round 29)
+- The homepage loads its scripts as one file, `motion/home.bundle.js`. After editing any script it lists (see `build.py`), run `python build.py` (or `python build.py --check` to test). Other pages need no build step.
+- The ui-sdk parts the homepage uses are one file, `vendor/ui-sdk/home-ui.js`; rebuild it only when ui-sdk is updated (command in `build.py`).
+- Fonts are served from `fonts/` (SIL Open Font License), not Google. The `@font-face` rules are at the top of `styles.css`.
+- News photos have `-400`/`-800` copies used through `srcset`; a new photo works without them.

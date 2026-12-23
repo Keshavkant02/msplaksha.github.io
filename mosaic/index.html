@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MOSAIC Lab &mdash; Molecular Omics, Structure &amp; Image Computing</title>
-  <link rel="stylesheet" href="styles.css?v=r28">
-  <link rel="stylesheet" href="motion/home.css?v=r28">
+  <link rel="stylesheet" href="styles.css?v=r29">
+  <link rel="stylesheet" href="motion/home.css?v=r29">
   <meta name="description" content="MOSAIC Lab at Plaksha University studies molecular omics, protein structure, molecular dynamics, and machine learning for molecular biology to tackle pressing health challenges." />
   <meta name="author" content="MOSAIC Lab, Plaksha University" />
   <meta property="og:type" content="website" />
@@ -15,16 +15,10 @@
   <meta name="twitter:card" content="summary" />
   <link rel="icon" href="media/logo/icon-32.png?v=3" type="image/png">
   <link rel="apple-touch-icon" href="media/logo/icon-180.png?v=3">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..700&display=swap"></noscript>
   <script>(function(){try{var r=document.documentElement;if(localStorage.getItem("theme")==="light"){r.setAttribute("data-theme","light");}localStorage.removeItem("motion");}catch(e){}})();</script>
   <script>window.mosaicIsLight=function(el){return document.documentElement.getAttribute("data-theme")==="light"&&!(el&&el.closest&&el.closest(".dark-island"));};</script>
-  <script src="theme-runtime.js?v=r28" defer></script>
-  <script src="nav-runtime.js?v=r28" defer></script>
-  <script src="canvas-runtime.js?v=r28" defer></script>
-  <script src="motion/page-bg.js?v=r28" defer></script>
+  <!-- the homepage scripts joined into one file by build.py; run it after editing any of them -->
+  <script src="motion/home.bundle.js?v=r29" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -226,9 +220,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 </script>
-<script src="motion/hero-art.js?v=r28" defer></script>
 <script>addEventListener("DOMContentLoaded", function () { var cv = document.querySelector(".hero-flow"); if (cv && window.HeroArt) HeroArt.mount(cv, "dendrite"); });</script>
-<script type="module" src="vendor/ui-sdk/web/segmented-control.js?v=r28"></script>
 
 
 <section class="home-bento" aria-labelledby="bento-title">
@@ -244,7 +236,7 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
   </article>
   <article class="bt a-news tone-2">
-    <img class="news-img contain" src="news_media/IISC_workshop.webp" alt="Poster for the computational oncology workshop" loading="lazy">
+    <img class="news-img contain" src="news_media/IISC_workshop.webp" srcset="news_media/IISC_workshop-400.webp 400w, news_media/IISC_workshop.webp 800w" sizes="min(calc(100vw - 34px), 323px)" alt="Poster for the computational oncology workshop" loading="lazy">
     <div class="meta"><time datetime="2026-08-28">28–29 Aug 2026</time><span class="chip">Workshop</span><span class="update-status" data-update-status data-start-date="2026-08-28" data-end-date="2026-08-29"></span></div>
     <h3><a class="card-link" href="updates.html">Dr. Monika Sharma to serve as a resource person at computational oncology workshop</a></h3>
     <p>CEMB, SSSIHL Puttaparthi, with PHCCO, IISc Bengaluru.</p>
@@ -351,14 +343,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="msc-cr">Crafted with AI, maintained by the lab.<span class="msc-sep">&middot;</span><span class="msc-yr">&copy; 2026 MOSAIC Lab</span></div>
   </div>
 </footer>
-<script src="motion/cards.js?v=r28" defer></script>
-<script src="motion/genome.js?v=r28" defer></script>
-<script src="motion/transporter.js?v=r28" defer></script>
-<script src="motion/card-tilt.js?v=r28" defer></script>
-<script src="motion/film.js?v=r28" defer></script>
-  <script src="motion/showcase-swipe.js?v=r28" defer></script>
-<script type="module" src="motion/home-hero.js?v=r28"></script>
-<script type="module" src="motion/home-cards.js?v=r28"></script>
-<script src="footer.js?v=r28" defer></script>
+<script type="module" src="motion/home-hero.js?v=r29"></script>
+<script type="module" src="motion/home-cards.js?v=r29"></script>
 </body>
 </html>

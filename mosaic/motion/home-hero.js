@@ -7,7 +7,8 @@ const HERO_OPTS = { lipid: "cg", bead: 0.55, res: 2, rim: false, mute: 0.4, ls: 
 window.MosaicHero = HERO_OPTS;
 
 const [D, S] = await Promise.all([fetch("motion/data/gat1-7y7w.json").then(r => r.json()), fetch("motion/data/gat1-states.json").then(r => r.json())]);
-await import("../vendor/ui-sdk/web/segmented-control.js");
+// the hero switch, tooltip, collapsible and timeline come as one file (vendor/ui-sdk/home-ui.js, built from web/ by build.py)
+await import("../vendor/ui-sdk/home-ui.js");
 document.querySelectorAll(".motion-card").forEach(c => MosaicCards.mount(c, c.dataset.kind));
 
 const R = HERO_OPTS, host = document.querySelector(".hm-stage"), say = document.querySelector(".hm-say"), box = document.querySelector(".hm-state");

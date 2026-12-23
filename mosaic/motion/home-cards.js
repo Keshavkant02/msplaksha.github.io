@@ -4,7 +4,7 @@
 {
   document.documentElement.classList.add("home-fx");
   const red = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  await Promise.all(["tooltip", "collapsible", "timeline"].map(m => import(`../vendor/ui-sdk/web/${m}.js`)));
+  await import("../vendor/ui-sdk/home-ui.js");
   const cards = [...document.querySelectorAll(".bento .bt")];
   // arrive once, in reading order, when the grid first scrolls into view
   if (!red) { cards.forEach(c => c.setAttribute("data-pre", "")); const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target);

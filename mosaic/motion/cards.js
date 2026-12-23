@@ -52,9 +52,10 @@
   // Text is drawn once into a small off-page canvas and stamped from then on. Setting a font on a canvas that is on the page
   // makes the browser bring the page's styles up to date first, and the card tilt changes them on every mouse move, so each
   // label used to cost a full style pass (~2.5 ms). Off-page canvases have no page styles to wait for.
-  // the scenes are drawn on the processor: on integrated graphics, dozens of small canvases each redrawn 30 times a second
-  // kept the graphics chip busy enough that a hover waited 100+ ms to show; the frame budget in canvas-runtime.js bounds the CPU cost
-  var CPU = { willReadFrequently: true };
+  // On laptops the scenes are drawn on the processor: on integrated graphics, dozens of small canvases each redrawn 30 times a
+  // second kept the graphics chip busy enough that a hover waited 100+ ms to show. Phones and tablets keep the graphics chip:
+  // their slower processors spent ~88% of the time drawing Research that way, against ~23% on the graphics chip.
+  var CPU = matchMedia("(max-width: 760px), (pointer: coarse)").matches ? {} : { willReadFrequently: true };
   var TXT = new Map(), TXT_DPR = Math.min(2, window.devicePixelRatio || 1), MEASURE = document.createElement("canvas").getContext("2d");
   function measure(s, font) { if (MEASURE.font !== font) MEASURE.font = font; return MEASURE.measureText(s).width; }
   function txt(c, s, x, y, size, col, align, weight, family) {

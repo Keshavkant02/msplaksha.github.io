@@ -9,3 +9,5 @@
 
 - PROTOTYPE additions (not yet used by real pages): `web/toggle.js`, `web/meter.js` (round 3), `web/slider.js`, `web/hover-card.js` (round 5) and their chunks, same build, fetched 3–4 Dec 2026. Drop any that the final pages do not use.
 - Round 6 prototype additions: `web/collapsible.js`, `web/timeline.js`, `web/tooltip.js` and their chunks, same source, fetched 5 Dec 2026.
+
+- `home-ui.js` (round 29): `web/segmented-control.js`, `web/tooltip.js`, `web/collapsible.js` and `web/timeline.js` with their chunks, bundled unmodified into one file by esbuild 0.24.2 (`--bundle --format=esm --minify --legal-comments=inline`; command in `build.py`). The homepage loads only this file; `web/` stays as the source.
