@@ -40,18 +40,45 @@
   function syncChrome() { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = document.documentElement.getAttribute("data-theme") === "light" ? "#fbeee0" : "#14161c"; }
   function initAll() { initThemeControl(); syncChrome(); initLogo(); new MutationObserver(syncChrome).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); }
 
-  // Breeze: on hover a gust crosses the tree logo and each leaf swings on its own stalk. It needs the logo split into parts
-  // (media/logo/mosaic-tree-parts.svg, 34 KB gzipped), so only mouse users get it, fetched once the page is idle.
+  // The tree logo wears all six Indian seasons at once. Each time the mouse arrives, one gust crosses it and the whole tree
+  // turns to the next season; while the mouse stays, the seasons keep turning without wind. Take the mouse away and the tree keeps
+  // the season it is in, on every page of this visit, and goes on from there next time. Mouse only.
+  var FALLEN = [0, 0, 0, 0, 0.25, 0.7], HOLD = 1500;   // share of leaves on the ground, per season (also in build.py); time per season
+  var YEAR = [null, 2, 3, 4, 5, 0, 1];                 // null = all six at once, then the rains and onwards
   function initLogo() {
-    var tree = document.querySelector(".logo-tree");
-    if (!tree || !window.fetch || !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
-    var go = function () {
-      fetch("media/logo/mosaic-tree-parts.svg").then(function (r) { return r.ok ? r.text() : ""; }).then(function (svg) {
-        if (svg.indexOf("<svg") !== 0) return; tree.innerHTML = svg; tree.classList.add("has-parts");
-      }).catch(function () {});
-    };
-    var idle = function () { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500); };
-    if (document.readyState === "complete") idle(); else window.addEventListener("load", idle, { once: true });
+    var tree = document.querySelector(".logo-tree"), link = tree && tree.closest("a"), at = 0, timer = 0, settle = 0;
+    if (!link || !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    var parts = [].slice.call(tree.querySelectorAll(".lf, .bd"));
+    function dress(season) {   // null = the whole year
+      var buds = [];
+      parts.forEach(function (p) {
+        var leaf = p.classList.contains("lf"), n = +p.dataset.n;
+        p.style.fill = "var(--t" + (season === null ? p.dataset.z : season) + (leaf ? "l" : "b") + n % 3 + ")";
+        if (!leaf) return;
+        var gone = season !== null && (n * 7) % 25 / 25 < FALLEN[season];
+        if (!gone && p.classList.contains("gone")) buds.push(p);
+        p.classList.toggle("gone", gone);
+      });
+      if (!buds.length) return;
+      buds.forEach(function (p) { p.classList.add("bud"); }); tree.getBoundingClientRect();
+      buds.forEach(function (p) { p.classList.remove("bud"); });
+    }
+    function turn() { at = (at + 1) % YEAR.length; tree.classList.add("in-year"); dress(YEAR[at]); save(at); timer = setTimeout(turn, HOLD); }
+    function gust() {   // one breeze per visit; it always finishes, and coming straight back does not restart it
+      if (tree.classList.contains("breeze")) return;
+      tree.classList.add("breeze"); setTimeout(function () { tree.classList.remove("breeze"); }, 2000);
+    }
+    function save(v) { try { sessionStorage.setItem("mosaic-season", v); } catch (e) {} }
+    function resume() { var v = 0; try { v = +sessionStorage.getItem("mosaic-season") || 0; } catch (e) {} if (v !== at && v in YEAR) dress(YEAR[at = v]); }
+    link.addEventListener("pointerenter", function (e) {
+      if (e.pointerType !== "mouse") return;
+      clearTimeout(timer); clearTimeout(settle); gust(); timer = setTimeout(turn, 120);   // a mouse only passing by changes nothing
+    });
+    link.addEventListener("pointerleave", function (e) {
+      if (e.pointerType !== "mouse") return;
+      clearTimeout(timer); settle = setTimeout(function () { tree.classList.remove("in-year"); }, 1400);
+    });
+    resume(); window.addEventListener("pageshow", function (e) { if (e.persisted) resume(); });
   }
 
   if (document.readyState === "loading") {

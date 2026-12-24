@@ -1838,8 +1838,8 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
 /* ================= Round 18b: tree logo, title tiles, thumb bar, curtain menu, scrollbar ================= */
 /* Header: the tree is one SVG used as a mask, so it takes the theme's ink colour. */
 .brand { align-items:center; }
-.logo-tree { display:block; block-size:84px; aspect-ratio:1184 / 966; background:var(--logo-ink);
-  -webkit-mask:url(media/logo/mosaic-tree-mask.webp) center / contain no-repeat; mask:url(media/logo/mosaic-tree-mask.webp) center / contain no-repeat; }
+.logo-tree { display:block; block-size:84px; aspect-ratio:1184 / 966; color:var(--logo-ink); }
+.logo-tree svg { display:block; inline-size:100%; block-size:100%; overflow:visible; fill:currentColor; pointer-events:none; }
 :root { --logo-ink:#e4ddcb; } :root[data-theme="light"] { --logo-ink:#3b2a1f; }
 .brand-text { display:grid; align-content:center; padding-block-start:4px; }
 .brand-name { display:block; font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif; font-weight:600; font-size:24px; letter-spacing:.13em; line-height:1; white-space:nowrap; color:var(--text-primary); }
@@ -1847,7 +1847,7 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
 .brand-tag { display:block; margin-top:7px; font:600 9.5px/1.3 Inter, system-ui, sans-serif; letter-spacing:.11em; white-space:nowrap; text-transform:uppercase; color:var(--text-muted); }
 @media (max-width:1200px) { .brand-tag { display:none; } }
 @media (max-width:600px) { .logo-tree { block-size:56px; } .brand-name { font-size:20px; letter-spacing:.12em; } }
-@media (forced-colors: active) { .logo-tree { background:CanvasText; } }
+@media (forced-colors: active) { .logo-tree { color:CanvasText; } }
 
 
 /* Scrollbar in the site's colour, and a thin reading-progress line along the top. */
@@ -2034,11 +2034,32 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
 
 /* Tree logo, Breeze (theme-runtime.js swaps in the split SVG for mouse users): a gust crosses the crown left to right and each
    leaf swings on the point where it meets its branch, then settles. Plays on hover or keyboard focus; never loops. */
-.logo-tree.has-parts { -webkit-mask:none; mask:none; background:none; color:var(--logo-ink); }
-.logo-tree.has-parts svg { display:block; inline-size:100%; block-size:100%; overflow:visible; }
+/* The tree wears the whole Indian year: spring on the left, the rains in the crown, winter on the right. One row per season:
+   three leaf colours (l), three molecule colours (b). media/logo/mosaic-tree-year.svg reads these; build.py puts that drawing into every page. */
+:root {
+  --t0l0:#b4d77f; --t0l1:#8cc474; --t0l2:#d8e58f; --t0b0:#f29fb5; --t0b1:#f8c6d0; --t0b2:#ec86a2; /* Vasant, spring */
+  --t1l0:#5fb56b; --t1l1:#84c66d; --t1l2:#3f9f6c; --t1b0:#f5b942; --t1b1:#f8d06f; --t1b2:#f0a030; /* Grishma, summer */
+  --t2l0:#35ad8f; --t2l1:#57c49c; --t2l2:#2c97a0; --t2b0:#79bff0; --t2b1:#a7d8f5; --t2b2:#5aa3e0; /* Varsha, the rains */
+  --t3l0:#dcb84c; --t3l1:#b7b757; --t3l2:#eccb68; --t3b0:#f58b3a; --t3b1:#f9b04f; --t3b2:#ea6f32; /* Sharad, early autumn */
+  --t4l0:#d9743f; --t4l1:#c4553f; --t4l2:#e39a4e; --t4b0:#cf6076; --t4b1:#e39aa2; --t4b2:#b8506e; /* Hemant, late autumn */
+  --t5l0:#a9c2d1; --t5l1:#c8d6dc; --t5l2:#8fb0c6; --t5b0:#d6e6f2; --t5b1:#b3cde6; --t5b2:#eef4f7; /* Shishir, winter */
+}
+:root[data-theme="light"] {
+  --t0l0:#7fa63a; --t0l1:#5c8f3e; --t0l2:#9db53f; --t0b0:#d9587d; --t0b1:#e88aa3; --t0b2:#c43f68;
+  --t1l0:#2f7d45; --t1l1:#4c9440; --t1l2:#226b4a; --t1b0:#e09a12; --t1b1:#d98306; --t1b2:#edb23a;
+  --t2l0:#0f7a66; --t2l1:#25906f; --t2l2:#0f6b7a; --t2b0:#2f7fc4; --t2b1:#5a9fd6; --t2b2:#1f65a6;
+  --t3l0:#b58a14; --t3l1:#8b8a26; --t3l2:#c79a1c; --t3b0:#dd6417; --t3b1:#e98a24; --t3b2:#c24f12;
+  --t4l0:#b9501f; --t4l1:#9c3524; --t4l2:#c77622; --t4b0:#9b2f4c; --t4b1:#b8566d; --t4b2:#7f2844;
+  --t5l0:#5f7f93; --t5l1:#7b97a6; --t5l2:#4b6c84; --t5b0:#6f97b8; --t5b1:#8fb0ca; --t5b2:#527da3;
+}
+/* The mouse turns the tree through the seasons; it keeps the one it is left in (initLogo in theme-runtime.js). The colour sweeps left to right;
+   leaves drop in late autumn and winter and grow back from their stalks. */
 .logo-tree .lf { transform-box:view-box; }
+.logo-tree.in-year :is(.lf, .bd) { --w:calc(var(--x) * 380ms); transition:fill 520ms ease var(--w), opacity 360ms ease var(--w), scale 620ms cubic-bezier(.23,1,.32,1) var(--w), translate 900ms cubic-bezier(.45,0,.75,.6) var(--w), rotate 900ms ease-out var(--w); }
+.logo-tree .lf.gone { opacity:0; translate:-14px 190px; rotate:-70deg; }
+.logo-tree.in-year .lf.bud { opacity:0; scale:.3; transition:none; }
 @media (prefers-reduced-motion: no-preference) {
-  .logo-link:is(:hover,:focus-visible) .logo-tree .lf { animation:logo-breeze 1.5s calc(var(--x) * .45s) cubic-bezier(.35,0,.25,1) both; }
+  .logo-tree.breeze .lf, .logo-link:focus-visible .logo-tree .lf { animation:logo-breeze 1.5s calc(var(--x) * .45s) cubic-bezier(.35,0,.25,1) both; }
   @keyframes logo-breeze { 0%, 100% { transform:none; } 20% { transform:rotate(17deg); } 44% { transform:rotate(-9deg); } 66% { transform:rotate(4deg); } 85% { transform:rotate(-1.5deg); } }
 }
 

@@ -1,10 +1,11 @@
 """Joins the homepage scripts into one file, so a visitor's browser fetches (and on a
-return visit re-checks) one file instead of twelve.
+return visit re-checks) one file instead of twelve. Also copies the header tree into
+every page, so the logo is there from the first paint.
 
-    python build.py           rebuild motion/home.bundle.js
-    python build.py --check   exit 1 if the bundle is out of date (nothing is written)
+    python build.py           rebuild motion/home.bundle.js and the tree in each page
+    python build.py --check   exit 1 if either is out of date (nothing is written)
 
-Run it after changing any file listed in HOME below. The other pages load these files
+Run it after changing any file listed in HOME below, or media/logo/mosaic-tree-year.svg. The other pages load these files
 one by one and need no build step. Each file keeps its own error guard in the bundle, so
 a fault in one script does not stop the ones after it.
 
@@ -16,6 +17,7 @@ in one file) is built only when ui-sdk is updated, with esbuild, from the vendor
     rm home-ui.entry.js
 """
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -37,6 +39,16 @@ HOME = [
 ]
 
 
+TREE = ROOT / "media" / "logo" / "mosaic-tree-year.svg"
+PAGES = ["index", "updates", "projects", "members", "collaborations", "publications", "join"]
+# puts back the season the tree was left in, before the first paint; same rules as dress() in theme-runtime.js
+RESUME = """<script>try { (function (tree, s) { if (s == null) return; tree.querySelectorAll("[data-z]").forEach(function (p) {
+  var n = +p.dataset.n, leaf = p.classList.contains("lf"); p.style.fill = "var(--t" + s + (leaf ? "l" : "b") + n % 3 + ")";
+  if (leaf && (n * 7) % 25 / 25 < [0, 0, 0, 0, 0.25, 0.7][s]) p.classList.add("gone");
+}); })(document.currentScript.parentNode, [null, 2, 3, 4, 5, 0, 1][+sessionStorage.getItem("mosaic-season")]); } catch (e) {}</script>"""
+SLOT = re.compile(r'(<span class="logo-tree"[^>]*>)(.*?)(</span>)', re.S)
+
+
 def text(path):
     return path.read_text(encoding="utf-8").replace("\r\n", "\n")
 
@@ -49,14 +61,34 @@ def bundle():
     return "".join(parts)
 
 
+def pages():
+    """Each page as it should be: (path, text now, text with the current tree in it)."""
+    tree = text(TREE).strip().replace(' xmlns="http://www.w3.org/2000/svg"', ' aria-hidden="true"', 1) + RESUME
+    for name in PAGES:
+        path = ROOT / f"{name}.html"
+        with open(path, encoding="utf-8", newline="") as f:
+            now = f.read()
+        want, found = SLOT.subn(lambda m: m[1] + tree + m[3], now)
+        if found != 1:
+            sys.exit(f"{path.name}: expected one logo-tree span, found {found}")
+        yield path, now, want
+
+
 if __name__ == "__main__":
     want = bundle()
+    stale = [(path, new) for path, now, new in pages() if new != now]
     if "--check" in sys.argv:
         have = text(OUT) if OUT.exists() else ""
         if have != want:
             print("motion/home.bundle.js is out of date: run python build.py")
             sys.exit(1)
-        print("motion/home.bundle.js is up to date")
+        if stale:
+            print("the header tree is out of date: run python build.py")
+            sys.exit(1)
+        print("motion/home.bundle.js and the header tree are up to date")
     else:
         OUT.write_text(want, encoding="utf-8", newline="\n")
         print(f"wrote {OUT.relative_to(ROOT)} ({len(want) // 1024} KB from {len(HOME)} files)")
+        for path, new in stale:
+            path.write_text(new, encoding="utf-8", newline="")
+        print(f"put the header tree into {len(stale)} pages")
