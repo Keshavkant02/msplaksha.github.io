@@ -6,7 +6,7 @@ You never need to open `motion/` or `vendor/` to change content. Those folders h
 
 To check a change before pushing, run `python -m http.server 8000` in this folder and open http://localhost:8000. If a page looks unchanged, press Ctrl + Shift + R on it: browsers keep old copies.
 
-If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end of its links on all 8 pages (for example `?v=r29` to `?v=r30`). Find and replace across the pages does it in one go. Without this, people who visited before keep seeing the old look.
+If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end of its links on all 8 pages (for example `?v=r30` to `?v=r31`). Find and replace across the pages does it in one go. Without this, people who visited before keep seeing the old look.
 
 ## Photos
 
@@ -26,6 +26,7 @@ If you change `styles.css` or a `.js` file, also change the `?v=` tag at the end
 ## Add a publication
 
 1. In `publications.html`, copy a `<div class="pub-item reveal">` block. Newest goes first.
+   Keep the "Show Abstract" button and the `<p class="abstract-text" hidden>` paragraph right after it as they are: the button opens that paragraph.
 2. In `index.html`, in the `stat-row` line:
    - Raise the publications number (`<b>30</b>`).
    - Raise that year's count in `data-years` (for example `2026:2` becomes `2026:3`). These counts draw the small bar chart.

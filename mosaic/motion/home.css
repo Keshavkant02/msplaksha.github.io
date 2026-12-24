@@ -10,8 +10,8 @@
 .a-people.moment .avatars img { animation: fan .8s cubic-bezier(.2,1.3,.4,1) both; }
 .a-people .avatars img:nth-child(2){animation-delay:.05s} .a-people .avatars img:nth-child(3){animation-delay:.1s} .a-people .avatars img:nth-child(4){animation-delay:.15s} .a-people .avatars img:nth-child(5){animation-delay:.2s} .a-people .avatars img:nth-child(6){animation-delay:.25s}
 @keyframes fan { from { transform: translateX(-30px) rotate(-20deg); opacity:0 } }
-.a-people:hover .avatars img { margin-left: 2px; }
-.a-people:hover .avatars img:hover { transform: translateY(-6px) scale(1.12); }
+@media (hover: hover) and (pointer: fine) { .a-people:hover .avatars img { margin-left: 2px; }
+.a-people:hover .avatars img:hover { transform: translateY(-6px) scale(1.12); } }
 .a-news.moment img, .a-news2.moment img { animation: kb 1.4s ease-out both; }
 @keyframes kb { from { transform: scale(1.04); } }
 .pcard.moment .theme-project-title { animation: slidein .7s ease-out both; }
@@ -31,7 +31,7 @@
 .hm-say .ion.gaba { inline-size:16px; block-size:6px; border-radius:3px; background:linear-gradient(90deg, #6e96ff 0 22%, #ffb646 22% 78%, #ff6e64 78%); vertical-align:1px; }
 [data-theme="light"] .hm-say .ion.na { background:#8464ec; } [data-theme="light"] .hm-say .ion.cl { background:#28aa64; }
 html.home-fx .bento .bt { animation:none; }
-.home-fx .bento .bt { position:relative; isolation:isolate; transition:--lift 140ms cubic-bezier(.23,1,.32,1), opacity 420ms cubic-bezier(.23,1,.32,1), translate 520ms cubic-bezier(.23,1,.32,1), box-shadow 180ms ease, border-color 180ms ease; }
+.home-fx .bento .bt { position:relative; isolation:isolate; transition:--lift 140ms cubic-bezier(.23,1,.32,1), opacity 280ms cubic-bezier(.23,1,.32,1), translate 280ms cubic-bezier(.23,1,.32,1), box-shadow 180ms ease, border-color 180ms ease; }
 .home-fx .bento .bt[data-pre] { opacity:0; translate:0 14px; }
 .home-fx .bento .bt:active { transform:scale(.992); }
 /* stats: numbers count up once; a year chart behind "publications" answers "how many when?" */
@@ -43,11 +43,12 @@ html.home-fx .bento .bt { animation:none; }
 .home-fx .pubyears i[data-on] { background:var(--accent1); }
 .home-fx .pubcap { font-size:11.5px; color:var(--text-muted); font-variant-numeric:tabular-nums; display:block; min-block-size:1.3em; }
 /* people: the stack fans out; names come from a ui-sdk tooltip (the next one opens instantly) */
+/* r30: the stack fans out with translate (each face moves by its index), not margin, so the row is not laid out again on every frame */
 .home-fx .a-people .avatars { gap:0; flex-wrap:nowrap; }
 .home-fx .a-people .avatars ui-tooltip-trigger { display:inline-flex; }
-.home-fx .a-people .avatars a { display:inline-flex; border-radius:50%; margin-inline-start:-12px; transition:margin 300ms cubic-bezier(.23,1,.32,1), transform 200ms cubic-bezier(.23,1,.32,1); transition-delay:calc(var(--i) * 24ms); position:relative; z-index:3; }
+.home-fx .a-people .avatars a { display:inline-flex; border-radius:50%; margin-inline-start:-12px; transition:translate 300ms cubic-bezier(.23,1,.32,1), transform 200ms cubic-bezier(.23,1,.32,1); transition-delay:calc(var(--i) * 24ms); position:relative; z-index:3; }
 .home-fx .a-people .avatars a img { margin:0; inline-size:40px; block-size:40px; }
-@media (hover: hover) and (pointer: fine) { .home-fx .a-people:hover .avatars a { margin-inline-start:-5px; } .home-fx .a-people .avatars a:hover { transform:translateY(-4px) scale(1.06); } }
+@media (hover: hover) and (pointer: fine) { .home-fx .a-people:hover .avatars a { translate:calc(var(--i) * 7px) 0; } .home-fx .a-people .avatars a:hover { transform:translateY(-4px) scale(1.06); } }
 .home-fx .a-people .avatars a:focus-visible { outline:2px solid var(--accent1); outline-offset:2px; }
 .home-tip { z-index:60; padding:7px 10px; border-radius:10px; background:var(--text-primary); color:var(--bg, #14161c); font:600 12px/1.25 var(--font-body, Inter, sans-serif); box-shadow:0 8px 24px rgba(0,0,0,.25);
   transform-origin:var(--transform-origin); transition:opacity 125ms cubic-bezier(.23,1,.32,1), scale 125ms cubic-bezier(.23,1,.32,1); }

@@ -1113,8 +1113,7 @@ h1,h2,h3,h4 {
 .theme-project-card { border-radius: var(--card-radius); }
 /* the lift the cards already had, combined with the tilt */
 @media (hover: hover) and (pointer: fine) { .pcard.fx-card:hover { transform: perspective(900px) translateY(-3px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps)); } }
-.fx-card.reveal { transition-property: opacity, translate, transform, box-shadow, filter; transition-duration: 420ms, 520ms, 160ms, 180ms, 420ms; }
-@media (prefers-reduced-motion: no-preference) { .fx-card.reveal:not(.revealed) { filter: blur(4px); } }
+.fx-card.reveal { transition-property: opacity, translate, transform, box-shadow; transition-duration: 280ms, 280ms, 160ms, 180ms; }
 
 .join-why-card h4 {
   font-size: 15px;
@@ -1482,12 +1481,11 @@ a:focus-visible, button:focus-visible{
 @media (hover: hover) and (pointer: fine) { .join-role-card:hover .join-role-icon{ transform: scale(1.25); } }
 
 /* #6 · staggered reveal — delay only the fade props (opacity, translate), never hover (transform, box-shadow) */
-.reveal:nth-child(2){ transition-delay: .07s, .07s, 0s, 0s; }
-.reveal:nth-child(3){ transition-delay: .14s, .14s, 0s, 0s; }
-.reveal:nth-child(4){ transition-delay: .21s, .21s, 0s, 0s; }
-.reveal:nth-child(5){ transition-delay: .28s, .28s, 0s, 0s; }
-.reveal:nth-child(6){ transition-delay: .35s, .35s, 0s, 0s; }
-.reveal:nth-child(n+7){ transition-delay: .42s, .42s, 0s, 0s; }
+.reveal:nth-child(2){ transition-delay: .05s, .05s, 0s, 0s; }
+.reveal:nth-child(3){ transition-delay: .1s, .1s, 0s, 0s; }
+.reveal:nth-child(4){ transition-delay: .15s, .15s, 0s, 0s; }
+.reveal:nth-child(5){ transition-delay: .2s, .2s, 0s, 0s; }
+.reveal:nth-child(n+6){ transition-delay: .25s, .25s, 0s, 0s; }
 @media (prefers-reduced-motion: reduce){ .reveal{ transition-delay: 0s !important; } }
 
 /* ============================================================
@@ -1688,7 +1686,7 @@ button, [role="button"], .btn, .hm-tab, .menu-button, .theme-toggle, .abstract-t
   .join-why-card:hover h4::after, .pi-banner:hover .pi-banner-name::after { width: 26px; transform: scaleX(2); } }
 
 /* review-animations #4: scroll reveal under the UI budget, smaller travel */
-.reveal { transition-duration: 420ms, 420ms, 160ms, 160ms; transition-timing-function: var(--ease-out); }
+.reveal { transition-duration: 280ms, 280ms, 160ms, 160ms; transition-timing-function: var(--ease-out); }
 .reveal:not(.revealed) { translate: 0 12px; }
 
 /* review-animations #7: the live-pulse ring and the wordmark underline animate transform/opacity, not box-shadow/width */
@@ -1762,17 +1760,16 @@ button, [role="button"], .btn, .hm-tab, .menu-button, .theme-toggle, .abstract-t
 @property --ry { syntax:"<angle>"; inherits:false; initial-value:0deg; }
 @property --ps { syntax:"<number>"; inherits:false; initial-value:1; }
 .pcard { transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps));
-  transition-property: opacity, translate, --lift, box-shadow, border-color; transition-duration: 420ms, 420ms, 140ms, 180ms, 180ms; transition-timing-function: var(--ease-out); }
+  transition-property: opacity, translate, --lift, box-shadow, border-color; transition-duration: 280ms, 280ms, 140ms, 180ms, 180ms; transition-timing-function: var(--ease-out); }
 .pcard:active, .bt.pcard:active, .theme-project-card.pcard:active, .member-card.pcard:active, .collab-card.pcard:active, .update-card.pcard:active, .join-role-card.pcard:active {
-  transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps)); transition-duration: 420ms, 420ms, 140ms, 180ms, 180ms; }
+  transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps)); transition-duration: 280ms, 280ms, 140ms, 180ms, 180ms; }
 @media (hover: hover) and (pointer: fine) {
   .pcard.fx-card:hover, .bento .bt.pcard:hover, .join-why-card.pcard:hover { transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ps)); --lift: -3px; }
   .bento .bt:has(a.card-link:hover) { translate: none; }
   .theme-block.pcard:hover, .about-section.pcard:hover, .join-hero-section.pcard:hover { --lift: 0px; }
 }
-.fx-card.reveal:not(.revealed) { filter: none; }
 .bento .bt { animation: none; }
-.a-people:hover .avatars img { margin-left: 0; }
+@media (hover: hover) and (pointer: fine) { .a-people:hover .avatars img { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .pcard, .pcard:active { transform: none; } }
 
 /* The lab film card (motion/film.js) */
@@ -1925,7 +1922,7 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
   font:600 11.5px/1 Inter, sans-serif; letter-spacing:.02em; color:#fff; background:rgba(10,10,14,.6); border:1px solid rgba(255,255,255,.18);
   -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); transition:background-color .2s ease; }
 .theme-chip::before { content:""; inline-size:7px; block-size:7px; border-radius:50%; background:var(--tc); }
-.theme-chip:hover { background:rgba(10,10,14,.8); }
+@media (hover: hover) and (pointer: fine) { .theme-chip:hover { background:rgba(10,10,14,.8); } }
 .poster-cap { position:absolute; inset:auto 0 0 0; padding:20px 20px 18px; color:#f4f1ea; transition:translate .45s var(--ease-out), opacity .3s ease; }
 .poster-cap h3 { margin:0; font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif; font-size:26px; font-weight:600; color:#fff; letter-spacing:.01em; text-shadow:0 2px 14px rgba(0,0,0,.5); }
 .poster-cap .role { margin:4px 0 0; font-size:13px; font-weight:500; color:#ece8e0; text-shadow:0 1px 8px rgba(0,0,0,.6); }
@@ -2062,3 +2059,22 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
 /* Cards with a live drawing only lift: a 3D tilt made the graphics card re-render the whole card on every frame of its drawing,
    and that dropped frames while the pointer moved over them. */
 :is(.pcard, .pcard.fx-card, .bento .bt.pcard):has(canvas), :is(.pcard, .pcard.fx-card, .bento .bt.pcard):has(canvas):is(:hover, :active) { transform:translateY(var(--lift)) scale(var(--ps)); }
+
+/* r30 (emil-design-eng): Publications abstracts open over 220 ms and close faster (160 ms); the arrow turns with them.
+   Browsers without interpolate-size (Firefox, Safari) open them instantly, as before. */
+.abstract-text { interpolate-size: allow-keywords; overflow: clip; block-size: auto; opacity: 1;
+  transition: block-size 220ms var(--ease-out), opacity 180ms ease, margin-block 220ms var(--ease-out), display 220ms allow-discrete; }
+.abstract-text[hidden] { display: none; block-size: 0; opacity: 0; margin-block: 0; transition-duration: 160ms, 120ms, 160ms, 160ms; }
+@starting-style { .abstract-text { block-size: 0; opacity: 0; margin-block: 0; } }
+.abstract-toggle .chev { display: inline-block; transition: rotate 200ms var(--ease-out); }
+.abstract-toggle[aria-expanded="true"] .chev { rotate: 180deg; }
+@media (prefers-reduced-motion: reduce) { .abstract-text, .abstract-toggle .chev { transition: none; } }
+
+/* r30: switching dark/light crossfades the page for 200 ms, fast at the start (the picture it takes first costs ~40-70 ms on a laptop) (theme-runtime.js adds .theme-vt for the switch only, so page-to-page
+   changes keep their own slide) */
+@media (prefers-reduced-motion: no-preference) {
+  :root.theme-vt::view-transition-group(*) { animation-duration: 200ms; }
+  :root.theme-vt::view-transition-old(root) { animation: 200ms var(--ease-out) both vt-out; }
+  :root.theme-vt::view-transition-new(root) { animation: 200ms var(--ease-out) both vt-fade; }
+  @keyframes vt-fade { from { opacity: 0; } }
+}

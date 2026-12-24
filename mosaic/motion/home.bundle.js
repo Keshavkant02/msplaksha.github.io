@@ -17,12 +17,24 @@ try {
       toggle.setAttribute("aria-pressed", root.getAttribute("data-theme") === "light" ? "true" : "false");
     }
 
-    toggle.addEventListener("click", function () {
-      var nextIsLight = root.getAttribute("data-theme") !== "light";
-      if (nextIsLight) root.setAttribute("data-theme", "light");
+    // The page changes a frame or two after the click (the crossfade first takes a picture of it), so a quick second press
+    // works from the theme the first one asked for (want), not from the page.
+    var fades = 0, want = null;
+    function apply() {
+      if (want) root.setAttribute("data-theme", "light");
       else root.removeAttribute("data-theme");
-      try { localStorage.setItem("theme", nextIsLight ? "light" : "dark"); } catch (e) {}
+      try { localStorage.setItem("theme", want ? "light" : "dark"); } catch (e) {}
       syncState();
+    }
+    toggle.addEventListener("click", function () {
+      want = !(want !== null ? want : root.getAttribute("data-theme") === "light");
+      // a 200 ms crossfade (styles.css, "r30") where view transitions exist; elsewhere, and under reduced motion, the colours swap at once.
+      // Chrome ignores mouse clicks on the page during the fade, but a key press can start a second switch, which skips the first:
+      // only the newest one takes the class off.
+      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { apply(); want = null; return; }
+      var n = ++fades, done = function () { if (n === fades) { root.classList.remove("theme-vt"); want = null; } };
+      root.classList.add("theme-vt");
+      document.startViewTransition(apply).finished.then(done, done);
     });
 
     syncState();
