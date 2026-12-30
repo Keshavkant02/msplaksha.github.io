@@ -163,7 +163,7 @@ html.home-fx .bento .bt { animation:none; }
 .hm-state[data-moving] .q3-h { stroke:var(--gate); }
 .q3-g { fill:#f2b42c; transition:opacity 300ms ease; }
 .q3 .hm-seg { position:absolute; inset:0; display:block; background:none; border:0; padding:0; }
-.q3 ui-segmented-control-item { position:absolute; left:68px; top:54px; inline-size:22px; block-size:22px; margin:-11px; border-radius:50%; background:none; cursor:pointer; transform:rotate(var(--a)) translateY(-34px); }
+.q3 ui-segmented-control-item { position:absolute; left:68px; top:54px; inline-size:32px; block-size:32px; margin:-16px; border-radius:50%; background:none; cursor:pointer; transform:rotate(var(--a)) translateY(-34px); }
 .q3 ui-segmented-control-item:focus-visible { outline:2px solid var(--accent1); outline-offset:1px; }
 .q3 ui-segmented-control-indicator { display:none; }
 html[data-theme="light"] .dark-island .hm-state { --gate:#ff46a0; } html[data-theme="light"] .dark-island .hm-state[data-style="3"] { --q3bg:#14161c; }

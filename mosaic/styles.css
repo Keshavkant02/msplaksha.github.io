@@ -1730,7 +1730,7 @@ button, [role="button"], .btn, .hm-tab, .menu-button, .theme-toggle, .abstract-t
    DARK ISLANDS: in light mode the animated panels keep the dark palette,
    and their canvases draw in dark mode (window.mosaicIsLight)
    ============================================================ */
-:root[data-theme="light"] .dark-island { --bg:#0b0b0f; --card:#0f1115; --text-primary:#e6eef6; --text-secondary:#c6ccd8; --text-muted:#9aa1ad; --accent1:#9280ff; --accent2:#3ee8b5; --accent-weak:rgba(123,97,255,.12);
+:root[data-theme="light"] .dark-island { --bg:#0b0b0f; --card:#0f1115; --text-primary:#e6eef6; --text-secondary:#c6ccd8; --text-muted:#9aa1ad; --accent1:#9280ff; --accent2:#3ee8b5; --accent3:#ff6b6b; --accent-weak:rgba(123,97,255,.12);
   --surface:#14161c; --surface-2:#191c23; --card-border:rgba(255,255,255,.08); background:#14161c !important; color:var(--text-primary); color-scheme:dark; border-color:rgba(255,255,255,.06) !important; }
 :root[data-theme="light"] :is(.hm-panel, .bt).dark-island { box-shadow:0 1px 2px rgba(10,12,20,.25), 0 18px 40px -16px rgba(10,12,20,.45) !important; }
 :root[data-theme="light"] .collab-hero.dark-island { background:#0a0c11 !important; }
@@ -1914,7 +1914,7 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
 
 /* posters: the photo is the card; the story slides up on hover, keyboard focus or tap (motion/members.js) */
 .poster-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--space-4); margin-top:var(--space-4); }
-.member-card.poster { position:relative; overflow:hidden; aspect-ratio:4 / 5; padding:0; text-align:start; isolation:isolate; cursor:pointer; outline-offset:3px; }
+.member-card.poster { position:relative; overflow:hidden; overflow:clip; aspect-ratio:4 / 5; padding:0; text-align:start; isolation:isolate; cursor:pointer; outline-offset:3px; }
 .member-card.poster > img { position:absolute; inset:0; inline-size:100%; block-size:100%; margin:0; border-radius:0; object-fit:cover; z-index:-2; transition:scale .6s var(--ease-out); }
 .poster-shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(to top, rgba(6,6,10,.96) 0%, rgba(6,6,10,.78) 26%, rgba(6,6,10,.25) 50%, transparent 64%); }
 .member-card.poster h3::after { display:none; }
@@ -2098,4 +2098,12 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
   :root.theme-vt::view-transition-old(root) { animation: 200ms var(--ease-out) both vt-out; }
   :root.theme-vt::view-transition-new(root) { animation: 200ms var(--ease-out) both vt-fade; }
   @keyframes vt-fade { from { opacity: 0; } }
+}
+
+/* ================= Round 32: thumbs. Small text links keep their look; the area that answers a touch grows around them. ================= */
+.abstract-toggle { position:relative; font-family:inherit; }
+@media (pointer: coarse) {
+  .abstract-toggle::before, .pub-link::before, .collab-link::before, .bt a.more::before, .home-fx .home-more::before, .hero-meta a::before, .home-fx ui-timeline-title a::before { content:""; position:absolute; inset:-7px -6px; }
+  .bt a.more, .hero-meta a, .home-fx ui-timeline-title a { position:relative; display:inline-block; }
+  .msc-nav a::before { content:""; position:absolute; inset:-4px -10px; }   /* footer rows are 25 px apart: 24 px each, never overlapping */
 }

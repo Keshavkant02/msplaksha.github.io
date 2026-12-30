@@ -33,7 +33,7 @@ The site is static HTML, CSS and vanilla JS, served by GitHub Pages from this fo
 - **Images:** WebP. At most 1200 px for news photos and 600 px for member photos. Add `loading="lazy"` below the fold, and `fetchpriority="high"` on a page's main top image.
 - **Formatting:** UTF-8; the repo stores LF line endings (git converts them on Windows). Keep each file's existing style. Do not minify; people read these files.
 - **No new dependencies or build tools.** Prefer plain HTML and CSS features.
-- **Cache tag:** every page links its CSS and JS with `?v=...` (for example `styles.css?v=r31`). When you change `styles.css` or any script, change the tag on all 8 pages, or returning visitors keep the old file.
+- **Cache tag:** every page links its CSS and JS with `?v=...` (for example `styles.css?v=r32`). When you change `styles.css` or any script, change the tag on all 8 pages, or returning visitors keep the old file.
 - **Homepage bundle:** `index.html` loads `motion/home.bundle.js`, which `build.py` joins from the scripts it lists. After changing any of them, run `python build.py`; `python build.py --check` exits 1 when the bundle is stale. The same script copies the header tree (`media/logo/mosaic-tree-year.svg`) into the 7 pages that show it. The ui-sdk parts it uses are one file, `vendor/ui-sdk/home-ui.js` (rebuild command in `build.py`).
 - **Fonts** are self-hosted in `fonts/` (`@font-face` at the top of `styles.css`); do not add Google Fonts links back.
 

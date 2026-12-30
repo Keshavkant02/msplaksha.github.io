@@ -33,6 +33,15 @@
       document.startViewTransition(apply).finished.then(done, done);
     });
 
+    // The Back button can bring back a page as it was left, still wearing the old theme: put the saved choice on it.
+    window.addEventListener("pageshow", function (e) {
+      if (!e.persisted) return;
+      var saved = null; try { saved = localStorage.getItem("theme"); } catch (err) {}
+      if (saved === "light") root.setAttribute("data-theme", "light");
+      else if (saved === "dark") root.removeAttribute("data-theme");
+      syncState();
+    });
+
     syncState();
   }
 
