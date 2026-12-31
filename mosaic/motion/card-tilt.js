@@ -43,9 +43,10 @@
       if (soft && softBox.parentNode === el) light(e);
       if (!reduced && fine && !el.querySelector("canvas")) { var k = Math.max(0.25, Math.min(1, 420 / r.width)); st.tx = (0.5 - y) * 6 * k; st.ty = (x - 0.5) * 7 * k; kick(); }
     });
-    el.addEventListener("pointerleave", function () { st.tx = 0; st.ty = 0; st.tp = 1; if (!reduced) kick(); });
-    el.addEventListener("pointerdown", function () { if (reduced) return; st.tp = 0.985; kick(); });
-    el.addEventListener("pointerup", function () { st.tp = 1; kick(); });
+    el.addEventListener("pointerleave", function () { clearTimeout(st.wait); st.tx = 0; st.ty = 0; st.tp = 1; if (!reduced) kick(); });
+    // a finger presses the card only if it rests there: at once, every scroll that began on a card squeezed it on the way
+    el.addEventListener("pointerdown", function (e) { if (reduced) return; clearTimeout(st.wait); if (e.pointerType === "mouse") { st.tp = 0.985; kick(); } else st.wait = setTimeout(function () { st.tp = 0.985; kick(); }, 160); });
+    el.addEventListener("pointerup", function () { clearTimeout(st.wait); st.tp = 1; kick(); });
   });
   function countUp(b) {
     var to = parseInt(b.dataset.to || b.textContent, 10); b.dataset.to = to; if (reduced) { b.textContent = to; return; }

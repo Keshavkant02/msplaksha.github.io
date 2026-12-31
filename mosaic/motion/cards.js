@@ -468,7 +468,7 @@
       rip = rip.filter(function (r) { var a = (now - r.t) / 480; if (a >= 1) return false; var e = 1 - Math.pow(1 - a, 3);
         ctx.strokeStyle = rgba(P.gold, 0.4 * (1 - a)); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(r.x, r.y, 4 + e * 22, 0, TAU); ctx.stroke(); return true; });
     }
-    function draw(now, dt) { window.mosaicCanvasNow = cv; var t = (now - t0) / 1000, P = pal(); s.it = t - s.introT; if (!W) fit(); follow(dt); ctx.clearRect(0, 0, W, H); A(s, ctx, W, H, t, dt, P); ripples(now, P); }
+    function draw(now, dt) { window.mosaicCanvasNow = cv; var t = (now - t0) / 1000, P = pal(); s.it = t - s.introT; if (!W) fit(); if (W < 40 || H < 40) return; follow(dt); ctx.clearRect(0, 0, W, H); A(s, ctx, W, H, t, dt, P); ripples(now, P); }
     function frame(now) { id = 0; if (!on) return; if (now - last > gap) { var dt = Math.min(0.1, (now - (last || now)) / 1000) || 0.03; last = now; draw(now, dt); } id = raf(frame); }
     // the canvas box is measured once per hover (and again after a scroll), never between another script's style writes
     var box = null, boxGen = -1;
@@ -476,11 +476,15 @@
     host.addEventListener("pointermove", function (e) { inside = at(e); if (e.pointerType !== "mouse") linger = performance.now() + 2500; });
     host.addEventListener("pointerenter", function () { box = null; });
     host.addEventListener("pointerleave", function () { inside = false; });
-    host.addEventListener("pointerdown", function (e) { var hit = at(e); down = true; if (e.pointerType !== "mouse") { inside = hit; linger = performance.now() + 2500; }
-      if (hit && ty >= 0 && ty <= H) { s.taps = (s.taps || 0) + 1; s.tapX = tx; s.tapY = ty; }
-      if (hit && ty >= 0 && ty <= H && !s.noRipple) rip.push({ x: tx, y: ty, t: performance.now() }); });
+    // a mouse press counts at once; a finger counts when it lifts, and only if it stayed put (a swipe that scrolls the page is not a tap)
+    var td = null;
+    function tap() { if (ty < 0 || ty > H) return; s.taps = (s.taps || 0) + 1; s.tapX = tx; s.tapY = ty; if (!s.noRipple) rip.push({ x: tx, y: ty, t: performance.now() }); }
+    host.addEventListener("pointerdown", function (e) { var hit = at(e);
+      if (e.pointerType === "mouse") { down = true; if (hit) tap(); return; }
+      inside = hit; linger = performance.now() + 2500; td = hit ? { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId } : null; });
+    host.addEventListener("pointerup", function (e) { if (!td || e.pointerId !== td.id) return; var ok = Math.hypot(e.clientX - td.x, e.clientY - td.y) < 10 && performance.now() - td.t < 600; td = null; if (ok && at(e)) tap(); });
     addEventListener("pointerup", function (e) { down = false; if (e.pointerType !== "mouse") { inside = false; linger = performance.now() + 2500; } });
-    addEventListener("pointercancel", function () { down = false; });
+    addEventListener("pointercancel", function () { down = false; inside = false; linger = 0; td = null; });
     fit(); new ResizeObserver(function () { fit(); }).observe(cv);
     if (reduced()) { s.introT = -20; draw(performance.now() + 20000, 0.03); return; }
     draw(performance.now(), 0.03);

@@ -51,12 +51,14 @@
 
   // The tree logo wears all six Indian seasons at once. Each time the mouse arrives, one gust crosses it and the whole tree
   // turns to the next season; while the mouse stays, the seasons keep turning without wind. Take the mouse away and the tree keeps
-  // the season it is in, on every page of this visit, and goes on from there next time. Mouse only.
+  // the season it is in, on every page of this visit, and goes on from there next time.
+  // On a phone a tap is one gust and one season, and a resting finger keeps the seasons turning until it lifts. A tap also follows the
+  // link: on another page the gust plays when the home page arrives; on the home page itself the page glides to its top.
   var FALLEN = [0, 0, 0, 0, 0.25, 0.7], HOLD = 1500;   // share of leaves on the ground, per season (also in build.py); time per season
   var YEAR = [null, 2, 3, 4, 5, 0, 1];                 // null = all six at once, then the rains and onwards
   function initLogo() {
     var tree = document.querySelector(".logo-tree"), link = tree && tree.closest("a"), at = 0, timer = 0, settle = 0;
-    if (!link || !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    if (!link || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var parts = [].slice.call(tree.querySelectorAll(".lf, .bd"));
     function dress(season) {   // null = the whole year
       var buds = [];
@@ -87,6 +89,20 @@
       if (e.pointerType !== "mouse") return;
       clearTimeout(timer); settle = setTimeout(function () { tree.classList.remove("in-year"); }, 1400);
     });
+    var downAt = 0, home = /(^|\/)(index\.html)?$/.test(location.pathname);
+    function lift(e) { if (e.pointerType === "mouse" || !downAt) return; clearTimeout(timer); clearTimeout(settle); settle = setTimeout(function () { tree.classList.remove("in-year"); }, 1400); }
+    link.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse") return;
+      downAt = performance.now(); clearTimeout(timer); clearTimeout(settle); gust(); turn();
+    });
+    link.addEventListener("pointerup", lift); link.addEventListener("pointercancel", lift);
+    link.addEventListener("contextmenu", function (e) { if (downAt) e.preventDefault(); });
+    link.addEventListener("click", function (e) {
+      if (!downAt) return; var held = performance.now() - downAt > 600; downAt = 0;
+      if (held || home) e.preventDefault(); else try { sessionStorage.setItem("mosaic-gust", "1"); } catch (err) {}
+      if (home && !held) window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    try { if (sessionStorage.getItem("mosaic-gust")) { sessionStorage.removeItem("mosaic-gust"); setTimeout(gust, 250); } } catch (e) {}
     resume(); window.addEventListener("pageshow", function (e) { if (e.persisted) resume(); });
   }
 

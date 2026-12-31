@@ -36,13 +36,13 @@
     if (!idleAt) return;
     idleTotal += lastInput - idleAt; idleAt = 0; last = 0; root.removeAttribute("data-idle");
     idleTimer = window.setTimeout(checkIdle, IDLE_MS + 50);
-    if (ready && !paused && !tooSlow && queue.size && !loopId) schedule();
+    if (ready && !paused && queue.size && !loopId) schedule();
   }
   idleTimer = window.setTimeout(checkIdle, IDLE_MS + 50);
   ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(function (type) {
     window.addEventListener(type, wake, { passive: true, capture: true });
   });
-  var lastTick = 0, slowFrames = 0, tooSlow = false, ready = false;
+  var lastTick = 0, slowFrames = 0, slowWait = 8000, ready = false;
 
   // Sleep between frames instead of waking on every display refresh only to skip it: a 30 fps loop on a 60 or 120 Hz
   // screen otherwise wakes the page (and makes the browser produce a frame) two to four times per frame it draws.
@@ -62,18 +62,20 @@
     }
     if (carry) {
       var later = carry; carry = null;
-      if (ready && !paused && !tooSlow && !idleAt) { run(later, now); return; }
+      if (ready && !paused && !idleAt) { run(later, now); return; }
       later.forEach(function (e) { queue.set(e[0], e[1]); });
     }
-    if (!ready || paused || tooSlow || !queue.size) { lastTick = 0; return; }
+    if (!ready || paused || !queue.size) { lastTick = 0; return; }
     if (now - last < Math.max(0, FRAME_MS - 8)) { schedule(); return; }
     if (idleAt) { lastTick = 0; return; }
-    // A device that can't paint a frame in ~90 ms for about a second can't animate smoothly:
-    // hold the current frames still instead of blocking the main thread. Gaps over 1 s are tab switches or restarts.
+    // A device that can't paint a frame in ~90 ms for about a second can't animate smoothly: slow down to about one frame a second,
+    // which leaves the main thread free but still finishes what each picture was drawing (holding still could freeze a card while it
+    // was blank). Then try full speed again, after 8 s, 16 s, 32 s... since a page that is still loading is slow only for a moment.
+    // Gaps over 1 s are tab switches or restarts.
     var gap = lastTick ? now - lastTick : 0;
     if (gap > 90 && gap < 1000) slowFrames++; else if (gap) slowFrames = Math.max(0, slowFrames - 1);
     lastTick = now;
-    if (slowFrames >= 10) { tooSlow = true; lastTick = 0; return; }
+    if (slowFrames >= 10) { slowFrames = 0; lastTick = 0; FRAME_MS = 1100; window.setTimeout(function () { FRAME_MS = BASE_MS; lastTick = 0; }, slowWait); slowWait = Math.min(64000, slowWait * 2); }
     last = now;
     var due = Array.from(queue.entries());
     queue.clear();
@@ -94,7 +96,7 @@
   function raf(cb) {
     var id = nextId++;
     queue.set(id, cb);
-    if (!loopId && !running && ready && !paused && !tooSlow) schedule();
+    if (!loopId && !running && ready && !paused) schedule();
     return id;
   }
 
@@ -105,7 +107,7 @@
 
   function setPaused(value) {
     paused = !!value;
-    if (!paused) { tooSlow = false; slowFrames = 0; lastTick = 0; }
+    if (!paused) { slowFrames = 0; lastTick = 0; }
     if (ready && !paused && queue.size && !loopId) schedule();
   }
 

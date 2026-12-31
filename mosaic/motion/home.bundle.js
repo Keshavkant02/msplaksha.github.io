@@ -55,12 +55,14 @@ try {
 
   // The tree logo wears all six Indian seasons at once. Each time the mouse arrives, one gust crosses it and the whole tree
   // turns to the next season; while the mouse stays, the seasons keep turning without wind. Take the mouse away and the tree keeps
-  // the season it is in, on every page of this visit, and goes on from there next time. Mouse only.
+  // the season it is in, on every page of this visit, and goes on from there next time.
+  // On a phone a tap is one gust and one season, and a resting finger keeps the seasons turning until it lifts. A tap also follows the
+  // link: on another page the gust plays when the home page arrives; on the home page itself the page glides to its top.
   var FALLEN = [0, 0, 0, 0, 0.25, 0.7], HOLD = 1500;   // share of leaves on the ground, per season (also in build.py); time per season
   var YEAR = [null, 2, 3, 4, 5, 0, 1];                 // null = all six at once, then the rains and onwards
   function initLogo() {
     var tree = document.querySelector(".logo-tree"), link = tree && tree.closest("a"), at = 0, timer = 0, settle = 0;
-    if (!link || !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    if (!link || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var parts = [].slice.call(tree.querySelectorAll(".lf, .bd"));
     function dress(season) {   // null = the whole year
       var buds = [];
@@ -91,6 +93,20 @@ try {
       if (e.pointerType !== "mouse") return;
       clearTimeout(timer); settle = setTimeout(function () { tree.classList.remove("in-year"); }, 1400);
     });
+    var downAt = 0, home = /(^|\/)(index\.html)?$/.test(location.pathname);
+    function lift(e) { if (e.pointerType === "mouse" || !downAt) return; clearTimeout(timer); clearTimeout(settle); settle = setTimeout(function () { tree.classList.remove("in-year"); }, 1400); }
+    link.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse") return;
+      downAt = performance.now(); clearTimeout(timer); clearTimeout(settle); gust(); turn();
+    });
+    link.addEventListener("pointerup", lift); link.addEventListener("pointercancel", lift);
+    link.addEventListener("contextmenu", function (e) { if (downAt) e.preventDefault(); });
+    link.addEventListener("click", function (e) {
+      if (!downAt) return; var held = performance.now() - downAt > 600; downAt = 0;
+      if (held || home) e.preventDefault(); else try { sessionStorage.setItem("mosaic-gust", "1"); } catch (err) {}
+      if (home && !held) window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    try { if (sessionStorage.getItem("mosaic-gust")) { sessionStorage.removeItem("mosaic-gust"); setTimeout(gust, 250); } } catch (e) {}
     resume(); window.addEventListener("pageshow", function (e) { if (e.persisted) resume(); });
   }
 
@@ -140,6 +156,7 @@ try {
       wide = fits;
       lastWidth = width;
       header.dataset.navMeasured = "true";
+      void header.offsetWidth;   // settle the new state while transitions are off, or the row fades out over the page on phones
       requestAnimationFrame(function () { header.classList.remove("is-measuring"); });
     }
 
@@ -200,13 +217,13 @@ try {
     if (!idleAt) return;
     idleTotal += lastInput - idleAt; idleAt = 0; last = 0; root.removeAttribute("data-idle");
     idleTimer = window.setTimeout(checkIdle, IDLE_MS + 50);
-    if (ready && !paused && !tooSlow && queue.size && !loopId) schedule();
+    if (ready && !paused && queue.size && !loopId) schedule();
   }
   idleTimer = window.setTimeout(checkIdle, IDLE_MS + 50);
   ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(function (type) {
     window.addEventListener(type, wake, { passive: true, capture: true });
   });
-  var lastTick = 0, slowFrames = 0, tooSlow = false, ready = false;
+  var lastTick = 0, slowFrames = 0, slowWait = 8000, ready = false;
 
   // Sleep between frames instead of waking on every display refresh only to skip it: a 30 fps loop on a 60 or 120 Hz
   // screen otherwise wakes the page (and makes the browser produce a frame) two to four times per frame it draws.
@@ -226,18 +243,20 @@ try {
     }
     if (carry) {
       var later = carry; carry = null;
-      if (ready && !paused && !tooSlow && !idleAt) { run(later, now); return; }
+      if (ready && !paused && !idleAt) { run(later, now); return; }
       later.forEach(function (e) { queue.set(e[0], e[1]); });
     }
-    if (!ready || paused || tooSlow || !queue.size) { lastTick = 0; return; }
+    if (!ready || paused || !queue.size) { lastTick = 0; return; }
     if (now - last < Math.max(0, FRAME_MS - 8)) { schedule(); return; }
     if (idleAt) { lastTick = 0; return; }
-    // A device that can't paint a frame in ~90 ms for about a second can't animate smoothly:
-    // hold the current frames still instead of blocking the main thread. Gaps over 1 s are tab switches or restarts.
+    // A device that can't paint a frame in ~90 ms for about a second can't animate smoothly: slow down to about one frame a second,
+    // which leaves the main thread free but still finishes what each picture was drawing (holding still could freeze a card while it
+    // was blank). Then try full speed again, after 8 s, 16 s, 32 s... since a page that is still loading is slow only for a moment.
+    // Gaps over 1 s are tab switches or restarts.
     var gap = lastTick ? now - lastTick : 0;
     if (gap > 90 && gap < 1000) slowFrames++; else if (gap) slowFrames = Math.max(0, slowFrames - 1);
     lastTick = now;
-    if (slowFrames >= 10) { tooSlow = true; lastTick = 0; return; }
+    if (slowFrames >= 10) { slowFrames = 0; lastTick = 0; FRAME_MS = 1100; window.setTimeout(function () { FRAME_MS = BASE_MS; lastTick = 0; }, slowWait); slowWait = Math.min(64000, slowWait * 2); }
     last = now;
     var due = Array.from(queue.entries());
     queue.clear();
@@ -258,7 +277,7 @@ try {
   function raf(cb) {
     var id = nextId++;
     queue.set(id, cb);
-    if (!loopId && !running && ready && !paused && !tooSlow) schedule();
+    if (!loopId && !running && ready && !paused) schedule();
     return id;
   }
 
@@ -269,7 +288,7 @@ try {
 
   function setPaused(value) {
     paused = !!value;
-    if (!paused) { tooSlow = false; slowFrames = 0; lastTick = 0; }
+    if (!paused) { slowFrames = 0; lastTick = 0; }
     if (ready && !paused && queue.size && !loopId) schedule();
   }
 
@@ -1052,7 +1071,7 @@ try {
       rip = rip.filter(function (r) { var a = (now - r.t) / 480; if (a >= 1) return false; var e = 1 - Math.pow(1 - a, 3);
         ctx.strokeStyle = rgba(P.gold, 0.4 * (1 - a)); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(r.x, r.y, 4 + e * 22, 0, TAU); ctx.stroke(); return true; });
     }
-    function draw(now, dt) { window.mosaicCanvasNow = cv; var t = (now - t0) / 1000, P = pal(); s.it = t - s.introT; if (!W) fit(); follow(dt); ctx.clearRect(0, 0, W, H); A(s, ctx, W, H, t, dt, P); ripples(now, P); }
+    function draw(now, dt) { window.mosaicCanvasNow = cv; var t = (now - t0) / 1000, P = pal(); s.it = t - s.introT; if (!W) fit(); if (W < 40 || H < 40) return; follow(dt); ctx.clearRect(0, 0, W, H); A(s, ctx, W, H, t, dt, P); ripples(now, P); }
     function frame(now) { id = 0; if (!on) return; if (now - last > gap) { var dt = Math.min(0.1, (now - (last || now)) / 1000) || 0.03; last = now; draw(now, dt); } id = raf(frame); }
     // the canvas box is measured once per hover (and again after a scroll), never between another script's style writes
     var box = null, boxGen = -1;
@@ -1060,11 +1079,15 @@ try {
     host.addEventListener("pointermove", function (e) { inside = at(e); if (e.pointerType !== "mouse") linger = performance.now() + 2500; });
     host.addEventListener("pointerenter", function () { box = null; });
     host.addEventListener("pointerleave", function () { inside = false; });
-    host.addEventListener("pointerdown", function (e) { var hit = at(e); down = true; if (e.pointerType !== "mouse") { inside = hit; linger = performance.now() + 2500; }
-      if (hit && ty >= 0 && ty <= H) { s.taps = (s.taps || 0) + 1; s.tapX = tx; s.tapY = ty; }
-      if (hit && ty >= 0 && ty <= H && !s.noRipple) rip.push({ x: tx, y: ty, t: performance.now() }); });
+    // a mouse press counts at once; a finger counts when it lifts, and only if it stayed put (a swipe that scrolls the page is not a tap)
+    var td = null;
+    function tap() { if (ty < 0 || ty > H) return; s.taps = (s.taps || 0) + 1; s.tapX = tx; s.tapY = ty; if (!s.noRipple) rip.push({ x: tx, y: ty, t: performance.now() }); }
+    host.addEventListener("pointerdown", function (e) { var hit = at(e);
+      if (e.pointerType === "mouse") { down = true; if (hit) tap(); return; }
+      inside = hit; linger = performance.now() + 2500; td = hit ? { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId } : null; });
+    host.addEventListener("pointerup", function (e) { if (!td || e.pointerId !== td.id) return; var ok = Math.hypot(e.clientX - td.x, e.clientY - td.y) < 10 && performance.now() - td.t < 600; td = null; if (ok && at(e)) tap(); });
     addEventListener("pointerup", function (e) { down = false; if (e.pointerType !== "mouse") { inside = false; linger = performance.now() + 2500; } });
-    addEventListener("pointercancel", function () { down = false; });
+    addEventListener("pointercancel", function () { down = false; inside = false; linger = 0; td = null; });
     fit(); new ResizeObserver(function () { fit(); }).observe(cv);
     if (reduced()) { s.introT = -20; draw(performance.now() + 20000, 0.03); return; }
     draw(performance.now(), 0.03);
@@ -1249,6 +1272,130 @@ try {
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
 
+/* ---- motion/protein-3d.js ---- */
+try {
+/* MOSAIC hero, 3D layer: GAT1 (7Y7W) as a real ribbon in a round patch of membrane, drawn by the graphics chip (WebGL2, no library).
+   transporter.js owns the transport cycle, the pointer and the ions; this file only draws one frame from what it is told.
+   The three poses (closed, inward-open, outward-open) are built once as meshes; the chip blends between them, so a frame costs almost no script time. */
+(function () {
+  "use strict";
+  var TAU = Math.PI * 2, CAM = 300;   // CAM: distance of the eye in Å; smaller = stronger perspective
+  function hex(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+  // the look: soft washes along the chain, an ink edge, a paler inside on every helix; coral = a gate that is moving
+  var ST = { a: "#86a3dc", b: "#8fcab6", c: "#ecd29c", inner: "#f4ecda", gate: "#ff7d5e", ink: "#0c0d12", line: 1.5, head: ["#e6a98f", "#b9b2dc", "#e4c98e"], tail: "#a39c8f", tw: 0.3, hr: 1.55, half: 1.6, thin: 0.3 };
+
+  // ---------- meshes ----------
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; } function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function unit(a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  function lerp3(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function cat(p, i, f, n) { var o = [0, 0, 0], a = p[Math.max(0, i - 1)], b = p[i], c = p[Math.min(n - 1, i + 1)], d = p[Math.min(n - 1, i + 2)], f2 = f * f, f3 = f2 * f;
+    for (var k = 0; k < 3; k++) o[k] = 0.5 * (2 * b[k] + (c[k] - a[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * f3); return o; }
+  function pose(D, d, amp) { var out = []; for (var i = 0; i < D.n; i++) { var v = [0, 0, 0]; if (d) { for (var k = 0; k < 3; k++) v[k] = d[3 * i + k] / 10 * amp; var l = Math.hypot(v[0], v[1], v[2]); if (l > 9) v = v.map(function (q) { return q * 9 / l; }); } out.push([D.ca[3 * i] / 10 + v[0], D.ca[3 * i + 1] / 10 + v[1], D.ca[3 * i + 2] / 10 + v[2]]); }
+    if (d) for (var pass = 0; pass < 2; pass++) { var q = out.map(function (p) { return p.slice(); }), base = pose.base; for (var j = 1; j < D.n - 1; j++) for (var m = 0; m < 3; m++) { var s = function (x) { return q[x][m] - base[x][m]; }; out[j][m] = base[j][m] + (s(j - 1) + 2 * s(j) + s(j + 1)) / 4; } }
+    return out; }
+  function build(D, P, SUB, SIDES) {   // one pose → rings of vertices: position and normal
+    var n = D.n, H = D.ss, C, w = [], i, k;
+    for (i = 0; i < n; i++) w.push(H[i] === "H" ? 1 : 0);
+    // a helix follows its atoms; a coil runs smoother than they do
+    C = P.map(function (p, i2) { if (w[i2]) return p;
+      var a = P[Math.max(0, i2 - 1)], b = P[Math.min(n - 1, i2 + 1)]; return [0, 1, 2].map(function (m2) { return (a[m2] + 2 * p[m2] + b[m2]) / 4; }); });
+    var O = [], prev = null; for (i = 0; i < n; i++) { var od = [D.o[3 * i] - D.ca[3 * i], D.o[3 * i + 1] - D.ca[3 * i + 1], D.o[3 * i + 2] - D.ca[3 * i + 2]]; od = unit(od); if (prev && dot(prev, od) < 0) od = [-od[0], -od[1], -od[2]]; O.push(od); prev = od; }
+    for (k = 0; k < 2; k++) O = O.map(function (o, i3) { var a = O[Math.max(0, i3 - 1)], b = O[Math.min(n - 1, i3 + 1)]; return unit([a[0] + 2 * o[0] + b[0], a[1] + 2 * o[1] + b[1], a[2] + 2 * o[2] + b[2]]); });
+    var rings = (n - 1) * SUB + 1, pos = new Float32Array(rings * SIDES * 3), nor = new Float32Array(rings * SIDES * 3), at = 0;
+    for (var r = 0; r < rings; r++) {
+      var i0 = Math.min(n - 2, Math.floor(r / SUB)), f = (r - i0 * SUB) / SUB, c = cat(C, i0, f, n), c2 = f < 0.98 ? cat(C, i0, f + 0.02, n) : c, c1 = f < 0.98 ? c : cat(C, i0, f - 0.02, n), T = unit(sub(c2, c1));
+      var U = lerp3(O[i0], O[i0 + 1], f), dt = dot(U, T); U = unit([U[0] - T[0] * dt, U[1] - T[1] * dt, U[2] - T[2] * dt]); var V = cross(T, U);
+      var h = w[i0] + (w[i0 + 1] - w[i0]) * (f * f * (3 - 2 * f)), cr = 0.42, ha = cr + (ST.half - cr) * h, hb = cr + (ST.thin - cr) * h;
+      for (var s2 = 0; s2 < SIDES; s2++) { var th = (s2 + 0.5) / SIDES * TAU, cs = Math.cos(th), sn = Math.sin(th);
+        var nx = cs / ha, ny = sn / hb, nl = Math.hypot(nx, ny); nx /= nl; ny /= nl;
+        for (var k2 = 0; k2 < 3; k2++) { pos[at + k2] = c[k2] + U[k2] * cs * ha + V[k2] * sn * hb; nor[at + k2] = U[k2] * nx + V[k2] * ny; } at += 3; }
+    }
+    return { pos: pos, nor: nor, rings: rings };
+  }
+  function gates(D, S) {   // how much each residue belongs to the outer and the inner gate, from how far it moves on its own side
+    var n = D.n, out = {}; ["out", "in"].forEach(function (key) { var d = S[key], m = []; for (var i = 0; i < n; i++) { var y = D.ca[3 * i + 1] / 10, side = key === "out" ? (y + 4) / 10 : (4 - y) / 10; m.push(i < 5 || i > n - 8 ? 0 : Math.hypot(d[3 * i], d[3 * i + 1], d[3 * i + 2]) * Math.max(0.05, Math.min(1, side))); }
+      var q = m.map(function (_, i2) { var s = 0, c = 0; for (var o = -4; o <= 4; o++) if (m[i2 + o] != null) { s += m[i2 + o]; c++; } return s / c; }), z = q.slice().sort(function (a, b) { return a - b; }), lo = z[Math.floor(n * 0.7)], hi = z[Math.floor(n * 0.96)];
+      out[key] = q.map(function (v) { return Math.max(0, Math.min(1, (v - lo) / (hi - lo + 1e-6))); }); }); return out;
+  }
+
+  // ---------- shaders ----------
+  var VIEW = "uniform vec4 uView; uniform vec3 uGeo; uniform vec2 uSize;" +   // uView: cos/sin yaw, cos/sin pitch. uGeo: cx, cy, px per Å
+    "vec3 turn(vec3 p){ float x=p.x*uView.x+p.z*uView.y, z=-p.x*uView.y+p.z*uView.x; return vec3(x, p.y*uView.z-z*uView.w, p.y*uView.w+z*uView.z); }" +
+    "vec4 put(vec3 v, vec2 px){ float f=" + CAM + ".0/(" + CAM + ".0-v.z); vec2 s=uGeo.xy+vec2(v.x,-v.y)*f*uGeo.z+px; return vec4(s.x/uSize.x*2.-1., 1.-s.y/uSize.y*2., -v.z/140., 1.); }";
+  var HEAD = "#version 300 es\nprecision highp float;\n";
+  var PV = HEAD + "layout(location=0) in vec3 p0; layout(location=1) in vec3 pi; layout(location=2) in vec3 po; layout(location=3) in vec3 n0; layout(location=4) in vec3 ni; layout(location=5) in vec3 no; layout(location=6) in vec4 a; layout(location=7) in vec2 g;" + VIEW +
+    "uniform vec2 uW, uAct; uniform float uHull; out vec3 vN; out vec4 vA; out float vG, vZ; void main(){ vec3 p=turn(p0+pi*uW.x+po*uW.y), n=normalize(turn(n0+ni*uW.x+no*uW.y)); vN=n; vA=a; vZ=p.z;" +
+    "vG=clamp(max(g.x*(.16+.4*uW.y+.9*uAct.x), g.y*(.16+.4*uW.x+.9*uAct.y)),0.,1.); vec2 e=n.xy/max(.35,length(n.xy)); gl_Position=put(p, vec2(e.x,-e.y)*uHull); if(uHull>0.) gl_Position.z+=.004; }";
+  var PF = HEAD + "in vec3 vN; in vec4 vA; in float vG, vZ; out vec4 o; uniform vec3 uA,uB,uC,uIn,uGate,uInk,uBg; uniform float uHull, uFade;" +
+    "float hash(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453); }" +
+    "void main(){ vec3 N=normalize(vN), L=normalize(vec3(-.42,.62,.66)); float d=dot(N,L), t=vA.x, fog=smoothstep(16.,-30.,vZ); float g=smoothstep(.05,.75,vG);" +
+    "vec3 c=t<.5?mix(uA,uB,t*2.):mix(uB,uC,t*2.-1.); float side=step(0., -vA.z);" +
+    "if(uHull>0.){ o=vec4(uInk,1.)*uFade; return; }" +
+    "c=mix(c,mix(uIn,c,.35),side*vA.w); c=mix(c,uGate,g); float b=.62+.24*smoothstep(-.12,.02,d)+.2*smoothstep(.5,.62,d); c*=b; c+=.10*smoothstep(.93,.97,dot(N,normalize(L+vec3(0,0,1))))*(1.-g); c*=.97+.06*hash(floor(gl_FragCoord.xy*.7)); c=mix(c,uBg,fog*.55);" +
+    "o=vec4(c,1.)*uFade; }";
+  // lipids: a = vertex (kind, along, edge, which tail); i = instance (x, z, side, phase), j = (colour index, angle, height jitter)
+  var LV = HEAD + "layout(location=0) in vec4 a; layout(location=1) in vec4 i; layout(location=2) in vec3 j;" + VIEW +
+    "uniform float uT,uTw,uHr,uHalf,uClear; uniform vec3 uH0,uH1,uH2,uTail; out vec2 vUv; out vec4 vC; out float vK;" +
+    "void main(){ float y=i.z*(uHalf+j.z); vec3 p; vec2 px=vec2(0); vK=a.x; if(a.x<.5){ p=vec3(i.x,y+sin(uT*.9+i.w)*.35,i.y); px=a.yz*uHr*uGeo.z; vUv=a.yz; vC=vec4(j.x<.5?uH0:j.x<1.5?uH1:uH2,1.); }" +
+    "else { float s=a.y, w=s*s*1.5; vec2 dir=vec2(cos(j.y),sin(j.y))*(a.w*1.5+ (s>.5?(s-.5)*2.4*a.w:0.)); p=vec3(i.x+dir.x+sin(uT*1.1+i.w+s*3.1+a.w)*w, mix(y-i.z*1.6, i.z*1.1, s), i.y+dir.y+cos(uT*.9+i.w*1.7+s*2.7)*w); px=vec2(a.z*uTw*uGeo.z,0.); vUv=vec2(a.z,s); vC=vec4(uTail,.9-.45*s); }" +
+    "vec3 v=turn(p), m=turn(vec3(i.x,y,i.y)); float f=" + CAM + ".0/(" + CAM + ".0-v.z); float front=smoothstep(-2.,12.,m.z)*(1.-smoothstep(uClear,uClear+12.,abs(m.x))); vC.a*=1.-front*(a.x<.5?.86:.97); float fog=smoothstep(10.,-58.,v.z); vC.a*=1.-fog*.62; gl_Position=put(v,px*f*(a.x<.5?1.-front*.45:1.)); }";
+  var LF = HEAD + "in vec2 vUv; in vec4 vC; in float vK; out vec4 o; uniform float uFade; void main(){ vec3 c=vC.rgb; float a=vC.a; if(vK<.5){ float r=length(vUv), w=fwidth(r); if(r>1.) discard; a*=1.-smoothstep(1.-w*1.5,1.,r); vec3 N=vec3(vUv.x,-vUv.y,sqrt(max(0.,1.-r*r))); float d=dot(N,normalize(vec3(-.42,.62,.66)));" +
+    "c*=.66+.2*smoothstep(-.05,.05,d)+.2*smoothstep(.55,.65,d); c=mix(c,vec3(.047,.05,.07),smoothstep(.74-w,.74+w,r)); }" +
+    "else { float w=fwidth(vUv.x); a*=1.-smoothstep(1.-w,1.,abs(vUv.x)); } if(a<.012) discard; a*=uFade; o=vec4(c*a,a); }";
+
+  function program(gl, v, f) { var p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(function (s) { var h = gl.createShader(s[0]); gl.shaderSource(h, s[1]); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error("protein-3d: " + gl.getShaderInfoLog(h)); gl.attachShader(p, h); }); gl.linkProgram(p);
+    var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (var i = 0; i < n; i++) { var a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p: p, u: u }; }
+
+  window.MosaicProtein3D = { CAM: CAM, mount: function (cv, D, S, amp) {
+    var gl = cv.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power" }); if (!gl) return null;
+    var prot = program(gl, PV, PF), lipP = program(gl, LV, LF), G = gates(D, S), shape = null, lip = null, lost = false, W = 1, H = 1, dpr = 1;
+    cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lost = true; });
+    function mesh() {
+      if (shape) return shape; var SUB = 8, SIDES = 8; pose.base = null; var P0 = pose(D); pose.base = P0;
+      var A = build(D, P0, SUB, SIDES), I = build(D, pose(D, S["in"], amp), SUB, SIDES), O = build(D, pose(D, S.out, amp), SUB, SIDES), nv = A.rings * SIDES, F = 24, buf = new Float32Array(nv * F), idx = new Uint32Array((A.rings - 1) * SIDES * 6), q = 0;
+      for (var v = 0; v < nv; v++) { var r = Math.floor(v / SIDES), s = v % SIDES, res = r / SUB, i0 = Math.min(D.n - 1, Math.round(res)), o = v * F;
+        for (var k = 0; k < 3; k++) { var c = 3 * v + k; buf[o + k] = A.pos[c]; buf[o + 3 + k] = I.pos[c] - A.pos[c]; buf[o + 6 + k] = O.pos[c] - A.pos[c]; buf[o + 9 + k] = A.nor[c]; buf[o + 12 + k] = I.nor[c] - A.nor[c]; buf[o + 15 + k] = O.nor[c] - A.nor[c]; }
+        var th = (s + 0.5) / SIDES * TAU; buf[o + 18] = res / D.n; buf[o + 19] = res; buf[o + 20] = Math.sin(th); buf[o + 21] = D.ss[i0] === "H" ? 1 : 0; buf[o + 22] = G.out[i0]; buf[o + 23] = G["in"][i0]; }
+      for (var a = 0; a < A.rings - 1; a++) for (var b = 0; b < SIDES; b++) { var x = a * SIDES + b, y = a * SIDES + (b + 1) % SIDES; idx[q++] = x; idx[q++] = y; idx[q++] = x + SIDES; idx[q++] = y; idx[q++] = y + SIDES; idx[q++] = x + SIDES; }
+      var vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
+      [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 4], [7, 2]].reduce(function (off, e) { gl.enableVertexAttribArray(e[0]); gl.vertexAttribPointer(e[0], e[1], gl.FLOAT, false, F * 4, off); return off + e[1] * 4; }, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null);
+      return shape = { vao: vao, n: idx.length };
+    }
+    function lipids(rad) {   // a round patch on a loose hexagonal grid, with a hole where the protein sits
+      if (lip && lip.rad === rad) return lip; var seed = 11, rnd = function () { seed = seed * 16807 % 2147483647; return (seed - 1) / 2147483646; }, inst = [], area = 58, ring = [];
+      for (var i = 0; i < D.n; i++) { var y = D.ca[3 * i + 1] / 10; if (Math.abs(y) < 23) ring.push([D.ca[3 * i] / 10, D.ca[3 * i + 2] / 10, y]); }
+      // a sunflower spiral (golden angle): even spacing with no rows, whichever way the patch is turned
+      [1, -1].forEach(function (side) { for (var k = 0, N = Math.floor(Math.PI * rad * rad / area); k < N; k++) {
+        var rr = Math.sqrt((k + 0.5) / N) * rad, th = k * 2.39996 * side + (side > 0 ? 0 : 1.3), x = Math.cos(th) * rr + (rnd() - 0.5) * 1.6, z = Math.sin(th) * rr + (rnd() - 0.5) * 1.6, p = rnd(), an = rnd() * TAU, ph = rnd() * TAU, j = (rnd() - 0.5) * 2;
+        if (ring.some(function (q) { return q[2] * side > -4 && Math.hypot(q[0] - x, q[1] - z) < 5.5; })) continue; inst.push(x, z, side, ph, p < 0.6 ? 0 : p < 0.85 ? 1 : 2, an, j); } });
+      var v = [0, -1, -1, 0, 0, 1, -1, 0, 0, 1, 1, 0, 0, -1, -1, 0, 0, 1, 1, 0, 0, -1, 1, 0], SEG = 7; [-1, 1].forEach(function (tail) { for (var s = 0; s < SEG; s++) { var a = s / SEG, b = (s + 1) / SEG; v.push(1, a, -1, tail, 1, a, 1, tail, 1, b, 1, tail, 1, a, -1, tail, 1, b, 1, tail, 1, b, -1, tail); } });
+      if (lip) { gl.deleteVertexArray(lip.vao); lip.bufs.forEach(function (b) { gl.deleteBuffer(b); }); }
+      var vao = gl.createVertexArray(), b0 = gl.createBuffer(), b1 = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b0); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, b1); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(inst), gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 0); gl.vertexAttribDivisor(1, 1); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 28, 16); gl.vertexAttribDivisor(2, 1); gl.bindVertexArray(null);
+      return lip = { rad: rad, vao: vao, bufs: [b0, b1], n: v.length / 4, count: inst.length / 7 };
+    }
+    return {
+      ok: function () { return !lost; },
+      resize: function (w, h, d) { W = w; H = h; dpr = d; cv.width = Math.round(w * d); cv.height = Math.round(h * d); },
+      // f: { yaw, pitch, wIn, wOut, act:[outer, inner], cx, cy, sc, t, fade, bg:[r,g,b] 0-255 }
+      draw: function (f) {
+        if (lost) return; var M = mesh(), bg = f.bg.map(function (v) { return v / 255; }), Lp = lipids(Math.round(Math.max(36, Math.min(62, W / 2 / f.sc * 0.87))));
+        gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.BLEND);
+        function common(p) { gl.useProgram(p.p); gl.uniform4f(p.u.uView, Math.cos(f.yaw), Math.sin(f.yaw), Math.cos(f.pitch), Math.sin(f.pitch)); gl.uniform3f(p.u.uGeo, f.cx, f.cy, f.sc); gl.uniform2f(p.u.uSize, W, H); gl.uniform1f(p.u.uFade, f.fade); if (p.u.uBg) gl.uniform3fv(p.u.uBg, bg); }
+        common(prot); var u = prot.u; gl.uniform2f(u.uW, f.wIn, f.wOut); gl.uniform2f(u.uAct, f.act[0], f.act[1]); gl.uniform3fv(u.uA, hex(ST.a)); gl.uniform3fv(u.uB, hex(ST.b)); gl.uniform3fv(u.uC, hex(ST.c)); gl.uniform3fv(u.uIn, hex(ST.inner)); gl.uniform3fv(u.uGate, hex(ST.gate)); gl.uniform3fv(u.uInk, hex(ST.ink));
+        gl.bindVertexArray(M.vao);
+        gl.uniform1f(u.uHull, 0); gl.cullFace(gl.BACK); gl.drawElements(gl.TRIANGLES, M.n, gl.UNSIGNED_INT, 0);
+        gl.cullFace(gl.FRONT); gl.uniform1f(u.uHull, ST.line); gl.drawElements(gl.TRIANGLES, M.n, gl.UNSIGNED_INT, 0);
+        common(lipP); u = lipP.u; gl.disable(gl.CULL_FACE); gl.uniform1f(u.uT, f.t); gl.uniform1f(u.uTw, ST.tw); gl.uniform1f(u.uHr, ST.hr); gl.uniform1f(u.uHalf, 20); gl.uniform1f(u.uClear, 26); gl.uniform3fv(u.uH0, hex(ST.head[0])); gl.uniform3fv(u.uH1, hex(ST.head[1])); gl.uniform3fv(u.uH2, hex(ST.head[2])); gl.uniform3fv(u.uTail, hex(ST.tail));
+        gl.bindVertexArray(Lp.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, Lp.n, Lp.count); gl.bindVertexArray(null);
+      }
+    };
+  } };
+})();
+} catch (e) { setTimeout(function () { throw e; }); }
+
 /* ---- motion/transporter.js ---- */
 try {
 /* MOSAIC hero: GAT1 (7Y7W) in a coarse-grained membrane running the alternating-access cycle by itself; the pointer only turns the protein. */
@@ -1262,13 +1409,13 @@ try {
   function pal(L) {
     return L ? {
       bg: [244, 247, 249], line: [52, 46, 70], text: "rgba(50,54,72,.62)", ink: [40, 44, 60],
-      seq: [[150, 186, 238], [140, 214, 204], [196, 178, 236]], gate: [222, 40, 128], gateHi: [255, 120, 190], white: [255, 255, 255], black: [0, 0, 0],
+      seq: [[150, 186, 238], [140, 214, 204], [196, 178, 236]], gate: [226, 92, 62], gateHi: [255, 150, 122], white: [255, 255, 255], black: [0, 0, 0],
       na: [122, 92, 232], cl: [34, 160, 92], gC: [200, 128, 10], gN: [50, 90, 210], gO: [212, 56, 50],
       nc3: [92, 130, 226], nh3: [60, 176, 186], cno: [200, 92, 172], po4: [236, 156, 60], gl: [234, 124, 120],
       tail: [150, 140, 120], dbl: [214, 150, 60], roh: [226, 96, 96], ring: [170, 140, 80], sugar: [80, 170, 130], ino: [120, 176, 80]
     } : {
       bg: [20, 22, 28], line: [6, 6, 12], text: "rgba(220,226,240,.55)", ink: [236, 238, 246],
-      seq: [[104, 146, 222], [74, 178, 168], [146, 118, 212]], gate: [255, 70, 160], gateHi: [255, 150, 205], white: [255, 255, 255], black: [0, 0, 0],
+      seq: [[104, 146, 222], [74, 178, 168], [146, 118, 212]], gate: [255, 125, 94], gateHi: [255, 172, 148], white: [255, 255, 255], black: [0, 0, 0],
       na: [170, 140, 255], cl: [90, 222, 140], gC: [255, 190, 80], gN: [120, 160, 255], gO: [255, 110, 100],
       nc3: [86, 128, 228], nh3: [64, 180, 188], cno: [204, 90, 176], po4: [232, 152, 58], gl: [228, 112, 112],
       tail: [176, 168, 150], dbl: [230, 180, 100], roh: [226, 96, 96], ring: [200, 172, 110], sugar: [90, 190, 150], ino: [140, 190, 100]
@@ -1365,13 +1512,21 @@ try {
   window.MosaicTransporter = { mount: function (host, D, S, opts) {
     opts = opts || {};
     var M = prep(D, S), cv = document.createElement("canvas"); cv.className = "hm-stage-canvas"; host.appendChild(cv);
+    // the protein and its membrane in 3D (protein-3d.js) sit on their own canvas behind this one; without WebGL2 this file draws both itself, flat
+    var gcv = null, gl3 = null;
+    if (window.MosaicProtein3D && !opts.flat) { try { gcv = document.createElement("canvas"); gcv.className = "hm-stage-3d"; gl3 = window.MosaicProtein3D.mount(gcv, D, S, 2); if (gl3) host.insertBefore(gcv, cv); } catch (e) { gl3 = null; if (window.console) console.warn(e); } }
+    function deep() { return gl3 && gl3.ok(); }
     var ctx = cv.getContext("2d"), W = 0, H = 0, dpr = 1, lip = [], band = null, t0 = performance.now(), last = 0, on = false, id = 0, awayAt = 0;
     var u = REST.out - 1.4, mode = "auto", hold = 0, tween = null, drag = null, vel = 0, ly = 0, lp = 0, vy = 0, vp = 0, ptr = null, trails = {}, lastStep = "", intro = 0, act = [0, 0];
     var LS = function () { return opts.ls || 1.3; };
     var vYaw = 0, vPitch = 0, wYaw = 0, wPitch = 0, bandKey = "";
-    function YAW() { return 0.5 + vYaw; } function PITCH() { return 0.12 + vPitch; }
-    function geom() { var z = opts.zoom || 1, s = Math.min(W / 100, H / 150) * z; return { sc: s, cx: W / 2, cy: H * 0.43 }; }
-    function fit() { var b = host.getBoundingClientRect(); if (!b.width || !b.height) return; dpr = Math.min(1.5, devicePixelRatio || 1); W = b.width; H = b.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var real = 0;   // seconds since the last frame, not capped: a slow phone still finishes the entrance
+    var sway = 0;   // in 3D the scene drifts a few degrees by itself, which is what makes the depth readable at rest
+    function YAW() { return (deep() ? 0.62 + sway : 0.5) + vYaw; } function PITCH() { return (deep() ? 0.2 : 0.12) + vPitch; }
+    function PMAX() { return deep() ? 0.95 : 0.5; } function PMIN() { return deep() ? -0.6 : -0.5; }
+    function headH() { return deep() ? 20 : HEADY * LS(); }
+    function geom() { var z = deep() ? 1 : opts.zoom || 1, s = Math.min(W / 100, H / 150) * z; return { sc: s, cx: W / 2, cy: H * 0.43 }; }
+    function fit() { var b = host.getBoundingClientRect(); if (!b.width || !b.height) return; dpr = Math.min(1.5, devicePixelRatio || 1); W = b.width; H = b.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (gl3) gl3.resize(W, H, Math.min(2, devicePixelRatio || 1));
       var g = geom(), half = W / 2 / g.sc + 14; lip = makeLipids(-half, half, 7, LS(), opts.rows || 3); band = null; mem.key = ""; mem.pk = ""; }
 
     // silhouette of the protein in the membrane (rest pose), to decide which front lipids pass in front of it
@@ -1402,7 +1557,7 @@ try {
     }
     // arrows on the gates: point from where a gate is to where it will be a moment later; they show up just before it moves
     function drawArrows(P, g, rot, amp) {
-      if (opts.arrows === false) return;
+      if (opts.arrows === false || deep()) return;   // the 3D gates colour and move clearly enough without arrows
       var ahead = cycleW(u + 0.8), now = cycleW(u);
       M.arrows.forEach(function (A) {
         var a = centroid(M, A.gr, now[0], now[1], amp), b = centroid(M, A.gr, ahead[0], ahead[1], amp), pa = rot(a[0], a[1], a[2]), pb = rot(b[0], b[1], b[2]);
@@ -1428,7 +1583,8 @@ try {
       ctx.fillStyle = rgba(P.gateHi, 0.22 * a2); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = rgba(P.gateHi, 0.5 * a2); ctx.stroke();
     }
     function nextRest() { var ph = phaseOf(u); return ph === "closing" ? "occ" : ph === "opening" ? "in" : ph === "reset" ? "out" : stepOf(u); }
-    function sitesXY(rot, g) { var f = function (a) { var p = rot(a.x, a.y, a.z); return [g.cx + p[0] * g.sc, g.cy - p[1] * g.sc]; }; return { gaba: f({ x: M.gc[0], y: M.gc[1], z: M.gc[2] }), na1: f(M.na[0]), na2: f(M.na[1]), cl: f(M.cl[0]) }; }
+    function near(z) { return deep() ? window.MosaicProtein3D.CAM / (window.MosaicProtein3D.CAM - z) : 1; }   // same perspective as the 3D canvas
+    function sitesXY(rot, g) { var f = function (a) { var p = rot(a.x, a.y, a.z), k = near(p[2]); return [g.cx + p[0] * k * g.sc, g.cy - p[1] * k * g.sc]; }; return { gaba: f({ x: M.gc[0], y: M.gc[1], z: M.gc[2] }), na1: f(M.na[0]), na2: f(M.na[1]), cl: f(M.cl[0]) }; }
 
     // ---------- lipids ----------
     function lipidPts(P, g, L, t, mp, ring) {
@@ -1492,8 +1648,8 @@ try {
 
     // ---------- ligands ----------
     function ligPos(k, u, st, g) {
-      var ls = LS(), site = st[k], top = [st.gaba[0] + 2 * g.sc, g.cy - (HEADY * ls + 8) * g.sc], bot = [st.gaba[0] - 2 * g.sc, g.cy + (HEADY * ls + 8) * g.sc];
-      var T = { na1: [0.4, 11.7, 0], na2: [1.2, 12.1, 1], cl: [2.0, 12.5, 2], gaba: [2.8, 11.4, 3] }[k], bulk = [g.cx + (-34 + T[2] * 22) * g.sc * 0.62, Math.max(96 + (T[2] % 2) * 14, g.cy - (HEADY * ls + 20 + (T[2] % 2) * 6) * g.sc)];
+      var hh = headH(), site = st[k], top = [st.gaba[0] + 2 * g.sc, g.cy - (hh + 8) * g.sc], bot = [st.gaba[0] - 2 * g.sc, g.cy + (hh + 8) * g.sc];
+      var T = { na1: [0.4, 11.7, 0], na2: [1.2, 12.1, 1], cl: [2.0, 12.5, 2], gaba: [2.8, 11.4, 3] }[k], bulk = [g.cx + (-34 + T[2] * 22) * g.sc * 0.62, Math.max(96 + (T[2] % 2) * 14, g.cy - (hh + 20 + (T[2] % 2) * 6) * g.sc)];
       var free = [bulk[0] + Math.sin(u * 0.9 + T[2]) * 2.5 * g.sc, bulk[1] + Math.cos(u * 0.7 + T[2] * 2) * 1.6 * g.sc], a = 1, p, moving = 0;
       if (u < T[0]) p = free;
       else if (u < T[0] + 2.4) { var f = (u - T[0]) / 2.4; if (f < 0.5) { var e = eio(f * 2); p = [free[0] + (top[0] - free[0]) * e, free[1] + (top[1] - free[1]) * e]; } else { var e2 = eio(f * 2 - 1); p = [top[0] + (site[0] - top[0]) * e2, top[1] + (site[1] - top[1]) * e2]; } moving = Math.sin(f * Math.PI); }
@@ -1525,13 +1681,14 @@ try {
       ctx.font = "800 " + (fs * 0.72).toFixed(1) + "px Inter, system-ui, sans-serif"; ctx.fillText(ch, x - fs * 0.18 + tw / 2 + fs * 0.26, y - fs * 0.1); ctx.shadowBlur = 0; ctx.textAlign = "left"; ctx.globalAlpha = 1;
     }
     // GABA as a skeletal formula: H3N+ – CH2 – CH2 – CH2 – C(=O)O−
+    function gabaB(g) { return deep() ? Math.max(8.5, g.sc * 2.6) : Math.max(9.5, g.sc * 3.3) * (opts.gabaSize || 1); }
     function gabaSkel(P, g, x, y, ang, a) {
-      if (a <= 0) return; var b0 = Math.max(9.5, g.sc * 3.3) * (opts.gabaSize || 1), E = b0 * 4.2;
+      if (a <= 0) return; var b0 = gabaB(g), E = b0 * 4.2;
       var sp = sprite("gaba" + b0.toFixed(2) + isLight(), E * 2, E * 2, function () { gabaSkelDraw(P, g, E, E, 0, 1); });
       ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(ang); ctx.drawImage(sp, -E, -E, E * 2, E * 2); ctx.restore(); ctx.globalAlpha = 1;
     }
     function gabaSkelDraw(P, g, x, y, ang, a) {
-      var b = Math.max(9.5, g.sc * 3.3) * (opts.gabaSize || 1), c30 = Math.cos(Math.PI / 6), s30 = 0.5, vx = [], light = isLight();
+      var b = gabaB(g), c30 = Math.cos(Math.PI / 6), s30 = 0.5, vx = [], light = isLight();
       for (var i = 0; i < 5; i++) vx.push([i * b * c30, (i % 2 ? -1 : 0) * b * s30]);
       var cx0 = vx[4][0] / 2 + b * 0.25, cy0 = -b * 0.2;
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.translate(-cx0, -cy0); ctx.globalAlpha = a; ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -1565,8 +1722,8 @@ try {
         var halo = 0.14 + 0.3 * L.m; ctx.beginPath(); ctx.arc(x, y, (k === "gaba" ? 6.4 : k === "cl" ? 4.8 : 4.2) * g.sc, 0, TAU); ctx.fillStyle = rgba(col[k], halo * L.a * (isLight() ? 0.6 : 0.5)); ctx.fill();
         var tumble = u < 2.8 || u > 11.4 ? Math.sin(t * 0.7) * 0.3 : 0;
         if (k === "gaba") (opts.gaba === "cpk" ? gabaCPK : gabaSkel)(P, g, x, y, tumble, L.a);
-        else if (k === "cl") ion(P, x, y, 3.3 * g.sc, P.cl, "Cl", "−", L.a);
-        else ion(P, x, y, 2.7 * g.sc, P.na, "Na", "+", L.a);
+        else if (k === "cl") ion(P, x, y, (deep() ? 2.7 : 3.3) * g.sc, P.cl, "Cl", "−", L.a);
+        else ion(P, x, y, (deep() ? 2.3 : 2.7) * g.sc, P.na, "Na", "+", L.a);
       });
     }
 
@@ -1574,15 +1731,20 @@ try {
     function draw(t, dt) {
       if (!W || !H || host.hidden) return;
       var P = pal(isLight()), g = geom(), lw = Math.max(0.9, g.sc * 0.32), rot0 = rotator(0.5, 0.12);
-      var bk = Math.round(YAW() / 0.06) + ":" + Math.round(PITCH() / 0.06); if (!band || bk !== bandKey) { band = silhouette(rotator(YAW(), PITCH())); bandKey = bk; mem.key = ""; }
+      var d3 = deep(), bk = Math.round(YAW() / 0.06) + ":" + Math.round(PITCH() / 0.06); sway = d3 && !reduced() ? Math.sin(t * 0.32) * 0.16 : 0; if (d3) band = band || {}; else if (!band || bk !== bandKey) { band = silhouette(rotator(YAW(), PITCH())); bandKey = bk; mem.key = ""; }
       advance(dt);
       var w = cycleW(u), w2 = cycleW(u + 0.15), amp = opts.amp == null ? 3 : opts.amp;
       act = [clamp(Math.abs(w2[1] - w[1]) / 0.1, 0, 1), clamp(Math.abs(w2[0] - w[0]) / 0.1, 0, 1)];
-      morph(M, w[0], w[1], amp);
+      if (!d3) morph(M, w[0], w[1], amp);
+      if (d3) { P.na = [172, 156, 226]; P.cl = [126, 196, 150]; P.gC = [244, 190, 96]; }   // the ions in the art's own softer colours
       var rot = rotator(YAW(), PITCH()), st = sitesXY(rot, g), mp = null;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       // one body: the whole scene comes into focus together, nothing assembles from parts
-      var fi = opts.intro > 0 && !reduced() ? clamp(intro / opts.intro, 0, 1) : 1; intro += dt;
+      var fi = opts.intro > 0 && !reduced() ? clamp(intro / opts.intro, 0, 1) : 1; intro += Math.max(dt, Math.min(1.2, real || 0)); real = 0;
+      if (gcv) gcv.style.display = d3 ? "" : "none";
+      if (d3) {
+        gl3.draw({ yaw: YAW(), pitch: PITCH(), wIn: w[0], wOut: w[1], act: act, cx: g.cx, cy: g.cy, sc: g.sc, t: t, fade: ease(fi * 1.3), bg: skin(), light: isLight() });
+      } else {
       membranes(P, g, t, lw, mp);
       ctx.globalAlpha = ease(fi * 1.6); ctx.drawImage(mem.back, 0, 0, W, H); ctx.globalAlpha = 1;
       var pk = [w[0].toFixed(3), w[1].toFixed(3), act[0].toFixed(2), act[1].toFixed(2), YAW().toFixed(3), PITCH().toFixed(3), isLight(), W, H, opts.gates, opts.zoom, amp, opts.rim].join(), pc = memLayer("prot");
@@ -1591,15 +1753,17 @@ try {
       ctx.drawImage(pc, 0, 0, W, H); ctx.filter = "none"; ctx.globalAlpha = 1;
       drawGhost(P, g, rot, amp);
       ctx.globalAlpha = ease(fi * 1.6); ctx.drawImage(mem.front, 0, 0, W, H); ctx.globalAlpha = 1;
+      }
       if (fi >= 1) { drawArrows(P, g, rot, amp); drawLigands(P, g, st, t); }
-      labelS(P, "extracellular", 14, 66); labelS(P, "cytoplasm", 14, Math.min(H - 150, g.cy + (HEADY * LS() + 14) * g.sc));
+      labelS(P, "extracellular", 14, 66); labelS(P, "cytoplasm", 14, Math.min(H - (deep() ? 208 : 150), g.cy + (headH() + (deep() ? 26 : 14)) * g.sc));
       var s2 = stepOf(u), ph = phaseOf(u); if (s2 + ph !== lastStep) { lastStep = s2 + ph; if (opts.onState) opts.onState(s2, ph); }
       if (opts.onFrame) opts.onFrame(u, w, act, ph);
     }
-    function yaw() { return 0.5; }
+    var skinIs = null, skinKey = "";   // the panel's own background, so the far side of the scene fades into it
+    function skin() { var k = isLight() + "|" + document.documentElement.getAttribute("data-theme"); if (k !== skinKey) { skinKey = k; var m = getComputedStyle(host.closest(".hm-panel") || host).backgroundColor.match(/[\d.]+/g); skinIs = m && m.length >= 3 ? m.slice(0, 3).map(Number) : [20, 22, 28]; } return skinIs; }
     function advance(dt) {
       var now = performance.now();
-      if (!drag) { vYaw += wYaw * dt; vPitch = clamp(vPitch + wPitch * dt, -0.5, 0.5); var k = Math.exp(-3.2 * dt); wYaw *= k; wPitch *= k;
+      if (!drag) { vYaw += wYaw * dt; vPitch = clamp(vPitch + wPitch * dt, PMIN(), PMAX()); var k = Math.exp(-3.2 * dt); wYaw *= k; wPitch *= k;
         if (Math.abs(vPitch) > 0.001 && Math.abs(wPitch) < 0.05) vPitch *= Math.exp(-0.6 * dt); }
       if (tween) { tween.f = Math.min(1, tween.f + dt / tween.d); u = (tween.a + tween.delta * eio(tween.f) + 16) % 16; if (tween.f >= 1) { tween = null; mode = "hold"; hold = now + (opts.holdMs || 4000); } return; }
       if (mode === "hold") { if (now > hold) mode = "auto"; else return; }
@@ -1610,18 +1774,23 @@ try {
     function settle() { vel = 0; var b = nearestRest(0); tween = { a: u, delta: b[1], f: 0, d: 0.8 + Math.abs(b[1]) * 0.2 }; }
     function goTo(k) { var d = ((REST[k] - u) % 16 + 24) % 16 - 8; if (Math.abs(d) < 0.05) return; tween = { a: u, delta: d, f: 0, d: Math.max(0.9, Math.abs(d) * 0.42) }; vel = 0; if (reduced()) { u = REST[k]; tween = null; mode = "hold"; hold = performance.now() + 1e9; draw(30, 0); } }
 
-    // pointer: drag turns the protein in 3D (yaw freely, pitch a little), with inertia on release; the cycle is never touched
-    cv.addEventListener("pointerdown", function (e) { if (drag) return; drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(), id: e.pointerId }; wYaw = wPitch = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
-    cv.addEventListener("pointermove", function (e) { if (!drag || e.pointerId !== drag.id) return; var now = performance.now(), dx = e.clientX - drag.lx, dy = e.clientY - drag.ly, dtt = Math.max(8, now - drag.lt) / 1000;
-      vYaw += dx * 0.0105; vPitch = clamp(vPitch - dy * 0.006, -0.5, 0.5); wYaw = wYaw * 0.5 + (dx * 0.0105 / dtt) * 0.5; wPitch = wPitch * 0.5 + (-dy * 0.006 / dtt) * 0.5;
+    // pointer: drag turns the protein in 3D (yaw freely, pitch a little), with inertia on release; the cycle is never touched.
+    // One finger does one thing. The canvas has touch-action:pan-y, so the browser scrolls the page for an up or down swipe and
+    // sends pointercancel; a finger turns the protein only once it has clearly moved sideways (own), and a cancelled drag is undone.
+    cv.addEventListener("pointerdown", function (e) { if (drag) return; drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(), id: e.pointerId, own: e.pointerType === "mouse", yaw: vYaw, pitch: vPitch }; wYaw = wPitch = 0; if (!drag.own) return; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+    cv.addEventListener("pointermove", function (e) { if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.own) { var ax = Math.abs(e.clientX - drag.x), ay = Math.abs(e.clientY - drag.y); if (ax < 8 && ay < 8) return; if (ax <= ay) { drag = null; return; }
+        drag.own = true; drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = performance.now(); return; }
+      var now = performance.now(), dx = e.clientX - drag.lx, dy = e.clientY - drag.ly, dtt = Math.max(8, now - drag.lt) / 1000;
+      vYaw += dx * 0.0105; vPitch = clamp(vPitch + (deep() ? dy : -dy) * 0.006, PMIN(), PMAX()); wYaw = wYaw * 0.5 + (dx * 0.0105 / dtt) * 0.5; wPitch = wPitch * 0.5 + ((deep() ? dy : -dy) * 0.006 / dtt) * 0.5;
       drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = now; if (reduced()) draw(30, 0); });
     function up(e) { if (!drag || (e && e.pointerId !== drag.id)) return; if (performance.now() - drag.lt > 90) { wYaw = wPitch = 0; } wYaw = clamp(wYaw, -4, 4); wPitch = clamp(wPitch, -2, 2); drag = null; }
-    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", function (e) { if (!drag || e.pointerId !== drag.id) return; if (drag.own) { vYaw = drag.yaw; vPitch = drag.pitch; } wYaw = wPitch = 0; drag = null; });
 
-    function frame(now) { id = 0; if (!on) return; var dt = Math.min(0.1, (now - (last || now)) / 1000) || 0.016; if (now - last > 28) { last = now; draw((now - t0) / 1000, dt); } id = raf(frame); }
+    function frame(now) { id = 0; if (!on) return; real = (now - (last || now)) / 1000; var dt = Math.min(0.1, real) || 0.016; if (now - last > 28) { last = now; draw((now - t0) / 1000, dt); } id = raf(frame); }
     fit(); new ResizeObserver(function () { fit(); if (!on || reduced()) draw(30, 0); }).observe(host);
     new MutationObserver(function () { mem.pk = ""; if (!on || reduced()) draw(30, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    var api = { goTo: goTo, resetView: function () { wYaw = -vYaw * 2; wPitch = -vPitch * 2; }, replay: function () { intro = 0; }, redraw: function () { band = null; fit(); draw(30, 0); }, state: function () { return stepOf(u); }, phase: function () { return phaseOf(u); }, u: function () { return u; } };
+    var api = { goTo: goTo, deep: function () { return !!deep(); }, resetView: function () { wYaw = -vYaw * 2; wPitch = -vPitch * 2; }, replay: function () { intro = 0; }, redraw: function () { band = null; fit(); draw(30, 0); }, state: function () { return stepOf(u); }, phase: function () { return phaseOf(u); }, u: function () { return u; }, view: function () { return [vYaw, vPitch]; } };
     if (reduced()) { u = REST.occ; mode = "hold"; hold = performance.now() + 1e9; draw(30, 0); return api; }
     new IntersectionObserver(function (es) { es.forEach(function (e) { var now = performance.now();
       if (e.isIntersecting) { on = true; last = 0; if (!id) id = raf(frame); } else { on = false; awayAt = now; } }); }, { rootMargin: "25% 0px" }).observe(host);
@@ -1677,9 +1846,10 @@ try {
       if (soft && softBox.parentNode === el) light(e);
       if (!reduced && fine && !el.querySelector("canvas")) { var k = Math.max(0.25, Math.min(1, 420 / r.width)); st.tx = (0.5 - y) * 6 * k; st.ty = (x - 0.5) * 7 * k; kick(); }
     });
-    el.addEventListener("pointerleave", function () { st.tx = 0; st.ty = 0; st.tp = 1; if (!reduced) kick(); });
-    el.addEventListener("pointerdown", function () { if (reduced) return; st.tp = 0.985; kick(); });
-    el.addEventListener("pointerup", function () { st.tp = 1; kick(); });
+    el.addEventListener("pointerleave", function () { clearTimeout(st.wait); st.tx = 0; st.ty = 0; st.tp = 1; if (!reduced) kick(); });
+    // a finger presses the card only if it rests there: at once, every scroll that began on a card squeezed it on the way
+    el.addEventListener("pointerdown", function (e) { if (reduced) return; clearTimeout(st.wait); if (e.pointerType === "mouse") { st.tp = 0.985; kick(); } else st.wait = setTimeout(function () { st.tp = 0.985; kick(); }, 160); });
+    el.addEventListener("pointerup", function () { clearTimeout(st.wait); st.tp = 1; kick(); });
   });
   function countUp(b) {
     var to = parseInt(b.dataset.to || b.textContent, 10); b.dataset.to = to; if (reduced) { b.textContent = to; return; }
@@ -1728,31 +1898,6 @@ try {
     if (teaser) teaser.pause();
     dlg.showModal(); dlg.querySelector("video").play().catch(function () {});
   });
-})();
-} catch (e) { setTimeout(function () { throw e; }); }
-
-/* ---- motion/showcase-swipe.js ---- */
-try {
-/* Phones: swipe the home showcase left or right to change Structure / Genomics / Imaging.
-   A quick flick counts even if it is short; mostly-vertical moves are left to page scrolling. */
-(function () {
-  "use strict";
-  var panel = document.querySelector(".hm-panel");
-  if (!panel || !matchMedia("(pointer: coarse)").matches) return;
-  var hint = panel.querySelector(".swipe-hint"), x0 = 0, y0 = 0, t0 = 0, on = false;
-  panel.addEventListener("touchstart", function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); on = e.touches.length === 1; }, { passive: true });
-  panel.addEventListener("touchend", function (e) {
-    if (!on) return; on = false;
-    if (e.target.closest(".hm-tabs")) return;
-    var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0, v = Math.abs(dx) / Math.max(1, Date.now() - t0);
-    if ((Math.abs(dx) < 40 && v < 0.35) || Math.abs(dy) > Math.abs(dx) * 0.8) return;
-    var seg = panel.querySelector(".hm-tabs"), tabs = Array.from(panel.querySelectorAll(".hm-tab"));
-    var cur = tabs.findIndex(function (x) { return x.getAttribute("value") === seg.value; });
-    var next = tabs[(Math.max(0, cur) + (dx < 0 ? 1 : tabs.length - 1)) % tabs.length];
-    if (next) next.click();
-    if (hint) hint.classList.add("gone");
-    if (navigator.vibrate) navigator.vibrate(8);
-  }, { passive: true });
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
 

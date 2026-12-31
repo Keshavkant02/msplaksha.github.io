@@ -31,10 +31,10 @@ HOME = [
     "motion/hero-art.js",
     "motion/cards.js",
     "motion/genome.js",
+    "motion/protein-3d.js",
     "motion/transporter.js",
     "motion/card-tilt.js",
     "motion/film.js",
-    "motion/showcase-swipe.js",
     "footer.js",
 ]
 

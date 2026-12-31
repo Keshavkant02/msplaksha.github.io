@@ -1674,7 +1674,7 @@ button, [role="button"], .btn, .hm-tab, .menu-button, .theme-toggle, .abstract-t
 .btn, .btn-outline, .menu-button, .theme-toggle, .abstract-toggle, .mini-link, .update-link, .hm-tab {
   transition-property: transform, color, background-color, border-color, box-shadow, filter; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
 .btn:active, .btn-outline:active, .menu-button:active, .theme-toggle:active, .abstract-toggle:active, .mini-link:active, .update-link:active { transform: scale(0.97); transition-duration: 100ms; }
-.bt:active, .theme-project-card:active, .member-card:active, .collab-card:active, .update-card:active, .update-preview-card:active, .join-role-card:active { transform: scale(0.99); transition-duration: 100ms; }
+@media (hover: hover) and (pointer: fine) { .bt:active, .theme-project-card:active, .member-card:active, .collab-card:active, .update-card:active, .update-preview-card:active, .join-role-card:active { transform: scale(0.99); transition-duration: 100ms; } }
 
 /* review-animations #7: underline grows with transform, not width (no layout per frame) */
 .msc-nav a::after { width: 100%; transform: scaleX(0); transform-origin: left; transition: transform 220ms var(--ease-out); }
@@ -1865,7 +1865,6 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
 
 /* Phones: a thumb bar replaces the Menu button; its last button opens the full menu. */
 .thumb-bar { display:none; }
-.swipe-hint { display:none; }
 @media (max-width:760px) {
   .thumb-bar { position:fixed; inset:auto 10px calc(10px + env(safe-area-inset-bottom)) 10px; z-index:9000; display:grid; grid-template-columns:repeat(5, 1fr);
     padding:6px; border-radius:20px; border:1px solid var(--card-border); background:color-mix(in srgb, var(--surface) 82%, transparent);
@@ -1875,12 +1874,12 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
   .thumb-bar :is(a, button):active { scale:.94; background:var(--accent-weak); }
   .thumb-bar a[aria-current="page"] { color:var(--accent1); background:var(--accent-weak); }
   .thumb-bar svg { inline-size:22px; block-size:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  /* Menu: the lab's mosaic; the gold tile turns under the finger */
+  .thumb-bar .tile-turn { fill:#f2b14c; stroke:none; transform-box:fill-box; transform-origin:center; }
+  :root[data-theme="light"] .thumb-bar .tile-turn { fill:#d98306; }
+  @media (prefers-reduced-motion: no-preference) { .thumb-bar .tile-turn { transition:rotate .5s var(--ease-out), scale .5s var(--ease-out); } .thumb-bar button:active .tile-turn { rotate:90deg; scale:1.14; } }
   body { padding-block-end:calc(96px + env(safe-area-inset-bottom)); }
   .site-header .menu-button { display:none !important; }
-}
-@media (max-width:760px) and (pointer: coarse) {
-  .swipe-hint { display:block; margin:8px 0 0; text-align:center; font:600 11.5px/1 Inter, sans-serif; color:#c9cfdc; letter-spacing:.04em; pointer-events:none; opacity:.85; transition:opacity .4s; }
-  .swipe-hint.gone { opacity:0; }
 }
 
 /* The phone menu is a full-screen curtain: large serif names arriving one after another. */
@@ -2055,6 +2054,7 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
 /* The mouse turns the tree through the seasons; it keeps the one it is left in (initLogo in theme-runtime.js). The colour sweeps left to right;
    leaves drop in late autumn and winter and grow back from their stalks. */
 .logo-tree .lf { transform-box:view-box; }
+.logo-link:has(.logo-tree) { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 .logo-tree.in-year :is(.lf, .bd) { --w:calc(var(--x) * 380ms); transition:fill 520ms ease var(--w), opacity 360ms ease var(--w), scale 620ms cubic-bezier(.23,1,.32,1) var(--w), translate 900ms cubic-bezier(.45,0,.75,.6) var(--w), rotate 900ms ease-out var(--w); }
 .logo-tree .lf.gone { opacity:0; translate:-14px 190px; rotate:-70deg; }
 .logo-tree.in-year .lf.bud { opacity:0; scale:.3; transition:none; }

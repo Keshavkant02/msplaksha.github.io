@@ -9,13 +9,13 @@
   function pal(L) {
     return L ? {
       bg: [244, 247, 249], line: [52, 46, 70], text: "rgba(50,54,72,.62)", ink: [40, 44, 60],
-      seq: [[150, 186, 238], [140, 214, 204], [196, 178, 236]], gate: [222, 40, 128], gateHi: [255, 120, 190], white: [255, 255, 255], black: [0, 0, 0],
+      seq: [[150, 186, 238], [140, 214, 204], [196, 178, 236]], gate: [226, 92, 62], gateHi: [255, 150, 122], white: [255, 255, 255], black: [0, 0, 0],
       na: [122, 92, 232], cl: [34, 160, 92], gC: [200, 128, 10], gN: [50, 90, 210], gO: [212, 56, 50],
       nc3: [92, 130, 226], nh3: [60, 176, 186], cno: [200, 92, 172], po4: [236, 156, 60], gl: [234, 124, 120],
       tail: [150, 140, 120], dbl: [214, 150, 60], roh: [226, 96, 96], ring: [170, 140, 80], sugar: [80, 170, 130], ino: [120, 176, 80]
     } : {
       bg: [20, 22, 28], line: [6, 6, 12], text: "rgba(220,226,240,.55)", ink: [236, 238, 246],
-      seq: [[104, 146, 222], [74, 178, 168], [146, 118, 212]], gate: [255, 70, 160], gateHi: [255, 150, 205], white: [255, 255, 255], black: [0, 0, 0],
+      seq: [[104, 146, 222], [74, 178, 168], [146, 118, 212]], gate: [255, 125, 94], gateHi: [255, 172, 148], white: [255, 255, 255], black: [0, 0, 0],
       na: [170, 140, 255], cl: [90, 222, 140], gC: [255, 190, 80], gN: [120, 160, 255], gO: [255, 110, 100],
       nc3: [86, 128, 228], nh3: [64, 180, 188], cno: [204, 90, 176], po4: [232, 152, 58], gl: [228, 112, 112],
       tail: [176, 168, 150], dbl: [230, 180, 100], roh: [226, 96, 96], ring: [200, 172, 110], sugar: [90, 190, 150], ino: [140, 190, 100]
@@ -112,13 +112,21 @@
   window.MosaicTransporter = { mount: function (host, D, S, opts) {
     opts = opts || {};
     var M = prep(D, S), cv = document.createElement("canvas"); cv.className = "hm-stage-canvas"; host.appendChild(cv);
+    // the protein and its membrane in 3D (protein-3d.js) sit on their own canvas behind this one; without WebGL2 this file draws both itself, flat
+    var gcv = null, gl3 = null;
+    if (window.MosaicProtein3D && !opts.flat) { try { gcv = document.createElement("canvas"); gcv.className = "hm-stage-3d"; gl3 = window.MosaicProtein3D.mount(gcv, D, S, 2); if (gl3) host.insertBefore(gcv, cv); } catch (e) { gl3 = null; if (window.console) console.warn(e); } }
+    function deep() { return gl3 && gl3.ok(); }
     var ctx = cv.getContext("2d"), W = 0, H = 0, dpr = 1, lip = [], band = null, t0 = performance.now(), last = 0, on = false, id = 0, awayAt = 0;
     var u = REST.out - 1.4, mode = "auto", hold = 0, tween = null, drag = null, vel = 0, ly = 0, lp = 0, vy = 0, vp = 0, ptr = null, trails = {}, lastStep = "", intro = 0, act = [0, 0];
     var LS = function () { return opts.ls || 1.3; };
     var vYaw = 0, vPitch = 0, wYaw = 0, wPitch = 0, bandKey = "";
-    function YAW() { return 0.5 + vYaw; } function PITCH() { return 0.12 + vPitch; }
-    function geom() { var z = opts.zoom || 1, s = Math.min(W / 100, H / 150) * z; return { sc: s, cx: W / 2, cy: H * 0.43 }; }
-    function fit() { var b = host.getBoundingClientRect(); if (!b.width || !b.height) return; dpr = Math.min(1.5, devicePixelRatio || 1); W = b.width; H = b.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var real = 0;   // seconds since the last frame, not capped: a slow phone still finishes the entrance
+    var sway = 0;   // in 3D the scene drifts a few degrees by itself, which is what makes the depth readable at rest
+    function YAW() { return (deep() ? 0.62 + sway : 0.5) + vYaw; } function PITCH() { return (deep() ? 0.2 : 0.12) + vPitch; }
+    function PMAX() { return deep() ? 0.95 : 0.5; } function PMIN() { return deep() ? -0.6 : -0.5; }
+    function headH() { return deep() ? 20 : HEADY * LS(); }
+    function geom() { var z = deep() ? 1 : opts.zoom || 1, s = Math.min(W / 100, H / 150) * z; return { sc: s, cx: W / 2, cy: H * 0.43 }; }
+    function fit() { var b = host.getBoundingClientRect(); if (!b.width || !b.height) return; dpr = Math.min(1.5, devicePixelRatio || 1); W = b.width; H = b.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (gl3) gl3.resize(W, H, Math.min(2, devicePixelRatio || 1));
       var g = geom(), half = W / 2 / g.sc + 14; lip = makeLipids(-half, half, 7, LS(), opts.rows || 3); band = null; mem.key = ""; mem.pk = ""; }
 
     // silhouette of the protein in the membrane (rest pose), to decide which front lipids pass in front of it
@@ -149,7 +157,7 @@
     }
     // arrows on the gates: point from where a gate is to where it will be a moment later; they show up just before it moves
     function drawArrows(P, g, rot, amp) {
-      if (opts.arrows === false) return;
+      if (opts.arrows === false || deep()) return;   // the 3D gates colour and move clearly enough without arrows
       var ahead = cycleW(u + 0.8), now = cycleW(u);
       M.arrows.forEach(function (A) {
         var a = centroid(M, A.gr, now[0], now[1], amp), b = centroid(M, A.gr, ahead[0], ahead[1], amp), pa = rot(a[0], a[1], a[2]), pb = rot(b[0], b[1], b[2]);
@@ -175,7 +183,8 @@
       ctx.fillStyle = rgba(P.gateHi, 0.22 * a2); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = rgba(P.gateHi, 0.5 * a2); ctx.stroke();
     }
     function nextRest() { var ph = phaseOf(u); return ph === "closing" ? "occ" : ph === "opening" ? "in" : ph === "reset" ? "out" : stepOf(u); }
-    function sitesXY(rot, g) { var f = function (a) { var p = rot(a.x, a.y, a.z); return [g.cx + p[0] * g.sc, g.cy - p[1] * g.sc]; }; return { gaba: f({ x: M.gc[0], y: M.gc[1], z: M.gc[2] }), na1: f(M.na[0]), na2: f(M.na[1]), cl: f(M.cl[0]) }; }
+    function near(z) { return deep() ? window.MosaicProtein3D.CAM / (window.MosaicProtein3D.CAM - z) : 1; }   // same perspective as the 3D canvas
+    function sitesXY(rot, g) { var f = function (a) { var p = rot(a.x, a.y, a.z), k = near(p[2]); return [g.cx + p[0] * k * g.sc, g.cy - p[1] * k * g.sc]; }; return { gaba: f({ x: M.gc[0], y: M.gc[1], z: M.gc[2] }), na1: f(M.na[0]), na2: f(M.na[1]), cl: f(M.cl[0]) }; }
 
     // ---------- lipids ----------
     function lipidPts(P, g, L, t, mp, ring) {
@@ -239,8 +248,8 @@
 
     // ---------- ligands ----------
     function ligPos(k, u, st, g) {
-      var ls = LS(), site = st[k], top = [st.gaba[0] + 2 * g.sc, g.cy - (HEADY * ls + 8) * g.sc], bot = [st.gaba[0] - 2 * g.sc, g.cy + (HEADY * ls + 8) * g.sc];
-      var T = { na1: [0.4, 11.7, 0], na2: [1.2, 12.1, 1], cl: [2.0, 12.5, 2], gaba: [2.8, 11.4, 3] }[k], bulk = [g.cx + (-34 + T[2] * 22) * g.sc * 0.62, Math.max(96 + (T[2] % 2) * 14, g.cy - (HEADY * ls + 20 + (T[2] % 2) * 6) * g.sc)];
+      var hh = headH(), site = st[k], top = [st.gaba[0] + 2 * g.sc, g.cy - (hh + 8) * g.sc], bot = [st.gaba[0] - 2 * g.sc, g.cy + (hh + 8) * g.sc];
+      var T = { na1: [0.4, 11.7, 0], na2: [1.2, 12.1, 1], cl: [2.0, 12.5, 2], gaba: [2.8, 11.4, 3] }[k], bulk = [g.cx + (-34 + T[2] * 22) * g.sc * 0.62, Math.max(96 + (T[2] % 2) * 14, g.cy - (hh + 20 + (T[2] % 2) * 6) * g.sc)];
       var free = [bulk[0] + Math.sin(u * 0.9 + T[2]) * 2.5 * g.sc, bulk[1] + Math.cos(u * 0.7 + T[2] * 2) * 1.6 * g.sc], a = 1, p, moving = 0;
       if (u < T[0]) p = free;
       else if (u < T[0] + 2.4) { var f = (u - T[0]) / 2.4; if (f < 0.5) { var e = eio(f * 2); p = [free[0] + (top[0] - free[0]) * e, free[1] + (top[1] - free[1]) * e]; } else { var e2 = eio(f * 2 - 1); p = [top[0] + (site[0] - top[0]) * e2, top[1] + (site[1] - top[1]) * e2]; } moving = Math.sin(f * Math.PI); }
@@ -272,13 +281,14 @@
       ctx.font = "800 " + (fs * 0.72).toFixed(1) + "px Inter, system-ui, sans-serif"; ctx.fillText(ch, x - fs * 0.18 + tw / 2 + fs * 0.26, y - fs * 0.1); ctx.shadowBlur = 0; ctx.textAlign = "left"; ctx.globalAlpha = 1;
     }
     // GABA as a skeletal formula: H3N+ – CH2 – CH2 – CH2 – C(=O)O−
+    function gabaB(g) { return deep() ? Math.max(8.5, g.sc * 2.6) : Math.max(9.5, g.sc * 3.3) * (opts.gabaSize || 1); }
     function gabaSkel(P, g, x, y, ang, a) {
-      if (a <= 0) return; var b0 = Math.max(9.5, g.sc * 3.3) * (opts.gabaSize || 1), E = b0 * 4.2;
+      if (a <= 0) return; var b0 = gabaB(g), E = b0 * 4.2;
       var sp = sprite("gaba" + b0.toFixed(2) + isLight(), E * 2, E * 2, function () { gabaSkelDraw(P, g, E, E, 0, 1); });
       ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(ang); ctx.drawImage(sp, -E, -E, E * 2, E * 2); ctx.restore(); ctx.globalAlpha = 1;
     }
     function gabaSkelDraw(P, g, x, y, ang, a) {
-      var b = Math.max(9.5, g.sc * 3.3) * (opts.gabaSize || 1), c30 = Math.cos(Math.PI / 6), s30 = 0.5, vx = [], light = isLight();
+      var b = gabaB(g), c30 = Math.cos(Math.PI / 6), s30 = 0.5, vx = [], light = isLight();
       for (var i = 0; i < 5; i++) vx.push([i * b * c30, (i % 2 ? -1 : 0) * b * s30]);
       var cx0 = vx[4][0] / 2 + b * 0.25, cy0 = -b * 0.2;
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.translate(-cx0, -cy0); ctx.globalAlpha = a; ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -312,8 +322,8 @@
         var halo = 0.14 + 0.3 * L.m; ctx.beginPath(); ctx.arc(x, y, (k === "gaba" ? 6.4 : k === "cl" ? 4.8 : 4.2) * g.sc, 0, TAU); ctx.fillStyle = rgba(col[k], halo * L.a * (isLight() ? 0.6 : 0.5)); ctx.fill();
         var tumble = u < 2.8 || u > 11.4 ? Math.sin(t * 0.7) * 0.3 : 0;
         if (k === "gaba") (opts.gaba === "cpk" ? gabaCPK : gabaSkel)(P, g, x, y, tumble, L.a);
-        else if (k === "cl") ion(P, x, y, 3.3 * g.sc, P.cl, "Cl", "−", L.a);
-        else ion(P, x, y, 2.7 * g.sc, P.na, "Na", "+", L.a);
+        else if (k === "cl") ion(P, x, y, (deep() ? 2.7 : 3.3) * g.sc, P.cl, "Cl", "−", L.a);
+        else ion(P, x, y, (deep() ? 2.3 : 2.7) * g.sc, P.na, "Na", "+", L.a);
       });
     }
 
@@ -321,15 +331,20 @@
     function draw(t, dt) {
       if (!W || !H || host.hidden) return;
       var P = pal(isLight()), g = geom(), lw = Math.max(0.9, g.sc * 0.32), rot0 = rotator(0.5, 0.12);
-      var bk = Math.round(YAW() / 0.06) + ":" + Math.round(PITCH() / 0.06); if (!band || bk !== bandKey) { band = silhouette(rotator(YAW(), PITCH())); bandKey = bk; mem.key = ""; }
+      var d3 = deep(), bk = Math.round(YAW() / 0.06) + ":" + Math.round(PITCH() / 0.06); sway = d3 && !reduced() ? Math.sin(t * 0.32) * 0.16 : 0; if (d3) band = band || {}; else if (!band || bk !== bandKey) { band = silhouette(rotator(YAW(), PITCH())); bandKey = bk; mem.key = ""; }
       advance(dt);
       var w = cycleW(u), w2 = cycleW(u + 0.15), amp = opts.amp == null ? 3 : opts.amp;
       act = [clamp(Math.abs(w2[1] - w[1]) / 0.1, 0, 1), clamp(Math.abs(w2[0] - w[0]) / 0.1, 0, 1)];
-      morph(M, w[0], w[1], amp);
+      if (!d3) morph(M, w[0], w[1], amp);
+      if (d3) { P.na = [172, 156, 226]; P.cl = [126, 196, 150]; P.gC = [244, 190, 96]; }   // the ions in the art's own softer colours
       var rot = rotator(YAW(), PITCH()), st = sitesXY(rot, g), mp = null;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       // one body: the whole scene comes into focus together, nothing assembles from parts
-      var fi = opts.intro > 0 && !reduced() ? clamp(intro / opts.intro, 0, 1) : 1; intro += dt;
+      var fi = opts.intro > 0 && !reduced() ? clamp(intro / opts.intro, 0, 1) : 1; intro += Math.max(dt, Math.min(1.2, real || 0)); real = 0;
+      if (gcv) gcv.style.display = d3 ? "" : "none";
+      if (d3) {
+        gl3.draw({ yaw: YAW(), pitch: PITCH(), wIn: w[0], wOut: w[1], act: act, cx: g.cx, cy: g.cy, sc: g.sc, t: t, fade: ease(fi * 1.3), bg: skin(), light: isLight() });
+      } else {
       membranes(P, g, t, lw, mp);
       ctx.globalAlpha = ease(fi * 1.6); ctx.drawImage(mem.back, 0, 0, W, H); ctx.globalAlpha = 1;
       var pk = [w[0].toFixed(3), w[1].toFixed(3), act[0].toFixed(2), act[1].toFixed(2), YAW().toFixed(3), PITCH().toFixed(3), isLight(), W, H, opts.gates, opts.zoom, amp, opts.rim].join(), pc = memLayer("prot");
@@ -338,15 +353,17 @@
       ctx.drawImage(pc, 0, 0, W, H); ctx.filter = "none"; ctx.globalAlpha = 1;
       drawGhost(P, g, rot, amp);
       ctx.globalAlpha = ease(fi * 1.6); ctx.drawImage(mem.front, 0, 0, W, H); ctx.globalAlpha = 1;
+      }
       if (fi >= 1) { drawArrows(P, g, rot, amp); drawLigands(P, g, st, t); }
-      labelS(P, "extracellular", 14, 66); labelS(P, "cytoplasm", 14, Math.min(H - 150, g.cy + (HEADY * LS() + 14) * g.sc));
+      labelS(P, "extracellular", 14, 66); labelS(P, "cytoplasm", 14, Math.min(H - (deep() ? 208 : 150), g.cy + (headH() + (deep() ? 26 : 14)) * g.sc));
       var s2 = stepOf(u), ph = phaseOf(u); if (s2 + ph !== lastStep) { lastStep = s2 + ph; if (opts.onState) opts.onState(s2, ph); }
       if (opts.onFrame) opts.onFrame(u, w, act, ph);
     }
-    function yaw() { return 0.5; }
+    var skinIs = null, skinKey = "";   // the panel's own background, so the far side of the scene fades into it
+    function skin() { var k = isLight() + "|" + document.documentElement.getAttribute("data-theme"); if (k !== skinKey) { skinKey = k; var m = getComputedStyle(host.closest(".hm-panel") || host).backgroundColor.match(/[\d.]+/g); skinIs = m && m.length >= 3 ? m.slice(0, 3).map(Number) : [20, 22, 28]; } return skinIs; }
     function advance(dt) {
       var now = performance.now();
-      if (!drag) { vYaw += wYaw * dt; vPitch = clamp(vPitch + wPitch * dt, -0.5, 0.5); var k = Math.exp(-3.2 * dt); wYaw *= k; wPitch *= k;
+      if (!drag) { vYaw += wYaw * dt; vPitch = clamp(vPitch + wPitch * dt, PMIN(), PMAX()); var k = Math.exp(-3.2 * dt); wYaw *= k; wPitch *= k;
         if (Math.abs(vPitch) > 0.001 && Math.abs(wPitch) < 0.05) vPitch *= Math.exp(-0.6 * dt); }
       if (tween) { tween.f = Math.min(1, tween.f + dt / tween.d); u = (tween.a + tween.delta * eio(tween.f) + 16) % 16; if (tween.f >= 1) { tween = null; mode = "hold"; hold = now + (opts.holdMs || 4000); } return; }
       if (mode === "hold") { if (now > hold) mode = "auto"; else return; }
@@ -357,18 +374,23 @@
     function settle() { vel = 0; var b = nearestRest(0); tween = { a: u, delta: b[1], f: 0, d: 0.8 + Math.abs(b[1]) * 0.2 }; }
     function goTo(k) { var d = ((REST[k] - u) % 16 + 24) % 16 - 8; if (Math.abs(d) < 0.05) return; tween = { a: u, delta: d, f: 0, d: Math.max(0.9, Math.abs(d) * 0.42) }; vel = 0; if (reduced()) { u = REST[k]; tween = null; mode = "hold"; hold = performance.now() + 1e9; draw(30, 0); } }
 
-    // pointer: drag turns the protein in 3D (yaw freely, pitch a little), with inertia on release; the cycle is never touched
-    cv.addEventListener("pointerdown", function (e) { if (drag) return; drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(), id: e.pointerId }; wYaw = wPitch = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
-    cv.addEventListener("pointermove", function (e) { if (!drag || e.pointerId !== drag.id) return; var now = performance.now(), dx = e.clientX - drag.lx, dy = e.clientY - drag.ly, dtt = Math.max(8, now - drag.lt) / 1000;
-      vYaw += dx * 0.0105; vPitch = clamp(vPitch - dy * 0.006, -0.5, 0.5); wYaw = wYaw * 0.5 + (dx * 0.0105 / dtt) * 0.5; wPitch = wPitch * 0.5 + (-dy * 0.006 / dtt) * 0.5;
+    // pointer: drag turns the protein in 3D (yaw freely, pitch a little), with inertia on release; the cycle is never touched.
+    // One finger does one thing. The canvas has touch-action:pan-y, so the browser scrolls the page for an up or down swipe and
+    // sends pointercancel; a finger turns the protein only once it has clearly moved sideways (own), and a cancelled drag is undone.
+    cv.addEventListener("pointerdown", function (e) { if (drag) return; drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(), id: e.pointerId, own: e.pointerType === "mouse", yaw: vYaw, pitch: vPitch }; wYaw = wPitch = 0; if (!drag.own) return; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+    cv.addEventListener("pointermove", function (e) { if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.own) { var ax = Math.abs(e.clientX - drag.x), ay = Math.abs(e.clientY - drag.y); if (ax < 8 && ay < 8) return; if (ax <= ay) { drag = null; return; }
+        drag.own = true; drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = performance.now(); return; }
+      var now = performance.now(), dx = e.clientX - drag.lx, dy = e.clientY - drag.ly, dtt = Math.max(8, now - drag.lt) / 1000;
+      vYaw += dx * 0.0105; vPitch = clamp(vPitch + (deep() ? dy : -dy) * 0.006, PMIN(), PMAX()); wYaw = wYaw * 0.5 + (dx * 0.0105 / dtt) * 0.5; wPitch = wPitch * 0.5 + ((deep() ? dy : -dy) * 0.006 / dtt) * 0.5;
       drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = now; if (reduced()) draw(30, 0); });
     function up(e) { if (!drag || (e && e.pointerId !== drag.id)) return; if (performance.now() - drag.lt > 90) { wYaw = wPitch = 0; } wYaw = clamp(wYaw, -4, 4); wPitch = clamp(wPitch, -2, 2); drag = null; }
-    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", function (e) { if (!drag || e.pointerId !== drag.id) return; if (drag.own) { vYaw = drag.yaw; vPitch = drag.pitch; } wYaw = wPitch = 0; drag = null; });
 
-    function frame(now) { id = 0; if (!on) return; var dt = Math.min(0.1, (now - (last || now)) / 1000) || 0.016; if (now - last > 28) { last = now; draw((now - t0) / 1000, dt); } id = raf(frame); }
+    function frame(now) { id = 0; if (!on) return; real = (now - (last || now)) / 1000; var dt = Math.min(0.1, real) || 0.016; if (now - last > 28) { last = now; draw((now - t0) / 1000, dt); } id = raf(frame); }
     fit(); new ResizeObserver(function () { fit(); if (!on || reduced()) draw(30, 0); }).observe(host);
     new MutationObserver(function () { mem.pk = ""; if (!on || reduced()) draw(30, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    var api = { goTo: goTo, resetView: function () { wYaw = -vYaw * 2; wPitch = -vPitch * 2; }, replay: function () { intro = 0; }, redraw: function () { band = null; fit(); draw(30, 0); }, state: function () { return stepOf(u); }, phase: function () { return phaseOf(u); }, u: function () { return u; } };
+    var api = { goTo: goTo, deep: function () { return !!deep(); }, resetView: function () { wYaw = -vYaw * 2; wPitch = -vPitch * 2; }, replay: function () { intro = 0; }, redraw: function () { band = null; fit(); draw(30, 0); }, state: function () { return stepOf(u); }, phase: function () { return phaseOf(u); }, u: function () { return u; }, view: function () { return [vYaw, vPitch]; } };
     if (reduced()) { u = REST.occ; mode = "hold"; hold = performance.now() + 1e9; draw(30, 0); return api; }
     new IntersectionObserver(function (es) { es.forEach(function (e) { var now = performance.now();
       if (e.isIntersecting) { on = true; last = 0; if (!id) id = raf(frame); } else { on = false; awayAt = now; } }); }, { rootMargin: "25% 0px" }).observe(host);

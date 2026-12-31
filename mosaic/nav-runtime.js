@@ -34,6 +34,7 @@
       wide = fits;
       lastWidth = width;
       header.dataset.navMeasured = "true";
+      void header.offsetWidth;   // settle the new state while transitions are off, or the row fades out over the page on phones
       requestAnimationFrame(function () { header.classList.remove("is-measuring"); });
     }
 

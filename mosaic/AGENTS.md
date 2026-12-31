@@ -16,7 +16,8 @@ The site is static HTML, CSS and vanilla JS, served by GitHub Pages from this fo
 | `motion/cards.js` | `MosaicCards.mount(canvas, name)`: the card animations (`dna`, `cnn`, `cells`, `dogma`, `cnn2`). Helpers are on `MosaicCards.lib`. |
 | `motion/research-art.js` | Research-page scenes, added to `window.MosaicCardsExtra` (names in `EDITING.md`). |
 | `motion/genome.js` | Home Genomics story, `genome7`. Variant data is here; its words are in `index.html`. |
-| `motion/transporter.js` + `motion/data/*.json` | Home Structure tab: GAT1 (PDB 7Y7W) transport cycle. |
+| `motion/transporter.js` + `motion/data/*.json` | Home Structure tab: GAT1 (PDB 7Y7W) transport cycle, the pointer and the ions. |
+| `motion/protein-3d.js` | Draws that protein and its membrane in 3D (WebGL2, no library). Without WebGL2, `transporter.js` draws a flat version itself. |
 | `motion/home-hero.js`, `motion/home-cards.js` | Home wiring (ES modules): tabs, dial, tooltips, project lists, timeline. |
 | `motion/hero-art.js`, `motion/page-bg.js`, `motion/card-tilt.js` | Hero card art, page background tiles (`motion/bg/`), card lift, press and light (cards do not tilt). |
 | `motion/hero-logo.js` | Home hero tile logo: the tiles fly in once, then ripple every 9 s while on screen. |
@@ -28,12 +29,13 @@ The site is static HTML, CSS and vanilla JS, served by GitHub Pages from this fo
 ## Rules
 
 - **Words go in HTML, never in JS.** Home showcase text lives in `<template id="hero-text">` in `index.html`. Other home words live in attributes: `data-sub`, avatar `alt` + `data-role`, `.theme-projects`, `data-years`. JS reads them from there.
+- **One finger, one job.** An up or down swipe always scrolls the page, so a canvas that can be dragged has `touch-action: pan-y` and reacts only to a sideways drag. A tap counts when the finger lifts without moving, never on `pointerdown`.
 - **New animations** register on `window.MosaicCardsExtra` and are mounted with `MosaicCards.mount`. Never start your own `requestAnimationFrame` loop. Every animation must pause off-screen and stay still under `prefers-reduced-motion`.
 - **Light and dark themes:** draw colours from `MosaicCards.pal()`. An element marked `.dark-island` stays dark in light mode; use `mosaicIsLight(el)` to test.
 - **Images:** WebP. At most 1200 px for news photos and 600 px for member photos. Add `loading="lazy"` below the fold, and `fetchpriority="high"` on a page's main top image.
 - **Formatting:** UTF-8; the repo stores LF line endings (git converts them on Windows). Keep each file's existing style. Do not minify; people read these files.
 - **No new dependencies or build tools.** Prefer plain HTML and CSS features.
-- **Cache tag:** every page links its CSS and JS with `?v=...` (for example `styles.css?v=r32`). When you change `styles.css` or any script, change the tag on all 8 pages, or returning visitors keep the old file.
+- **Cache tag:** every page links its CSS and JS with `?v=...` (for example `styles.css?v=r33`). When you change `styles.css` or any script, change the tag on all 8 pages, or returning visitors keep the old file.
 - **Homepage bundle:** `index.html` loads `motion/home.bundle.js`, which `build.py` joins from the scripts it lists. After changing any of them, run `python build.py`; `python build.py --check` exits 1 when the bundle is stale. The same script copies the header tree (`media/logo/mosaic-tree-year.svg`) into the 7 pages that show it. The ui-sdk parts it uses are one file, `vendor/ui-sdk/home-ui.js` (rebuild command in `build.py`).
 - **Fonts** are self-hosted in `fonts/` (`@font-face` at the top of `styles.css`); do not add Google Fonts links back.
 

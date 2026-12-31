@@ -87,7 +87,7 @@ The tab names (Structure, Genomics, Imaging) and their small lines (`data-sub`) 
 ## Logo, phone bar and menu (round 18b)
 - On phones, the bar at the bottom (`<nav class="thumb-bar">`, just above the footer on each page) holds Home, Research, People, News and Menu. To change a link, edit that block on every page.
 - The phone menu is the same `<ul id="site-menu">` list as the desktop nav; on phones it opens full-screen. Its first item is the close button, so keep it first.
-- On the home page, swiping the showcase picture changes Structure / Genomics / Imaging (`motion/showcase-swipe.js`).
+- On the home page, the tabs change Structure / Genomics / Imaging. A sideways drag turns the protein; an up or down swipe always scrolls the page.
 
 ## Members page (round 19)
 - Each person is an `<article class="member-card poster ...">` in `members.html`. To add someone, copy one block and change the photo, name, role, the one-line focus, the bio, the three topic tags and the links.
@@ -113,7 +113,7 @@ The tab names (Structure, Genomics, Imaging) and their small lines (`data-sub`) 
 - News photos have `-400`/`-800` copies used through `srcset`; a new photo works without them.
 
 ## The season tree (round 31)
-- The header tree wears all six Indian seasons at once: Vasant on the left, Varsha in the crown, Shishir on the right. Each time the mouse arrives, a breeze crosses it and it turns to the next season, starting with the rains; holding the mouse there keeps the seasons turning. It stays in the season it is left in until the browser tab is closed.
+- The header tree wears all six Indian seasons at once: Vasant on the left, Varsha in the crown, Shishir on the right. On phones, a tap or a resting finger does what the mouse does. Each time the mouse arrives, a breeze crosses it and it turns to the next season, starting with the rains; holding the mouse there keeps the seasons turning. It stays in the season it is left in until the browser tab is closed.
 - To change a colour, edit the `--t...` lists near the end of `styles.css`: one row per season, three leaf colours then three molecule colours, once for dark and once for light. The trunk and letters use `--logo-ink`.
 - The drawing is `media/logo/mosaic-tree-year.svg`, a light copy (5 KB gzipped) of the full-detail `mosaic-tree.svg`. After changing it, run `python build.py`, which copies it into every page.
 - The timing and the share of fallen leaves are at the top of `initLogo` in `theme-runtime.js`.
