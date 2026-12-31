@@ -1871,32 +1871,39 @@ try {
 
 /* ---- motion/film.js ---- */
 try {
-/* The lab film card on the home page: the silent teaser plays only while the card is on screen; "Watch the film" opens the full film in a dialog.
-   The full film (13 MB) is requested only when someone presses play. */
+/* The lab film card on the home page. The silent loop plays only while the card is on screen. The player (motion/film-player.js and .css)
+   is fetched when the card comes near, and the film itself only when someone reaches for "Watch the film". */
 (function () {
   "use strict";
   var card = document.querySelector(".a-film"); if (!card) return;
-  var teaser = card.querySelector("video.teaser"), btn = card.querySelector(".play");
-  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (teaser && !reduced) new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) teaser.play().catch(function () {}); else teaser.pause(); });
-  }, { threshold: 0.4 }).observe(teaser);
-  var dlg;
+  var teaser = card.querySelector("video.teaser"), btn = card.querySelector(".play"), loading;
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, seen = false, open = false;
+  function loop() { if (!teaser || reduced) return; if (seen && !open) teaser.play().catch(function () {}); else teaser.pause(); }
+  if (teaser && !reduced) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; loop(); }, { threshold: 0.4 }).observe(teaser);
+
+  function player() {
+    if (loading) return loading;
+    loading = new Promise(function (ok, no) {
+      var left = 2, css = document.createElement("link"), js = document.createElement("script"), v = btn.dataset.v ? "?v=" + btn.dataset.v : "";
+      function done() { if (!--left) ok(window.MosaicFilm); }
+      css.rel = "stylesheet"; css.href = "motion/film-player.css" + v; js.src = "motion/film-player.js" + v;
+      css.onload = js.onload = done; css.onerror = js.onerror = function () { loading = null; no(); };
+      document.head.append(css, js);
+    });
+    return loading;
+  }
+  var near = new IntersectionObserver(function (es) {
+    if (!es.some(function (e) { return e.isIntersecting; })) return; near.disconnect();
+    (window.requestIdleCallback || setTimeout)(function () { player().catch(function () {}); });
+  }, { rootMargin: "200px" });
+  near.observe(card);
+  // reaching for the button starts the first few kilobytes, so the picture is there when the press lands
+  ["pointerenter", "pointerdown", "focus"].forEach(function (t) { btn.addEventListener(t, function () { player().then(function (f) { f.prepare(btn.dataset.film); }, function () {}); }); });
   btn.addEventListener("click", function () {
-    if (!dlg) {
-      dlg = document.createElement("dialog"); dlg.className = "film-dialog"; dlg.setAttribute("closedby", "any"); dlg.setAttribute("aria-label", "MOSAIC Lab film");
-      dlg.innerHTML = '<button class="x" type="button" aria-label="Close film">×</button><video controls playsinline preload="none" width="1280" height="720" poster="media/lab-film-poster.jpg"><source src="' + btn.dataset.film + '" type="video/mp4"></video>';
-      document.body.append(dlg);
-      dlg.querySelector(".x").addEventListener("click", function () { dlg.close(); });
-      dlg.addEventListener("close", function () { dlg.querySelector("video").pause(); if (teaser && !reduced) teaser.play().catch(function () {}); btn.focus(); });
-      // Safari has no closedby yet: close on a click on the backdrop
-      if (!("closedBy" in HTMLDialogElement.prototype)) dlg.addEventListener("click", function (e) {
-        if (e.target !== dlg) return; var r = dlg.getBoundingClientRect();
-        if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) dlg.close();
-      });
-    }
-    if (teaser) teaser.pause();
-    dlg.showModal(); dlg.querySelector("video").play().catch(function () {});
+    player().then(function (f) {
+      open = true; loop();
+      f.open(btn.dataset.film, function () { open = false; loop(); btn.focus({ preventScroll: true }); });
+    }, function () { location.href = btn.dataset.film + "-720.h264.mp4"; });
   });
 })();
 } catch (e) { setTimeout(function () { throw e; }); }

@@ -80,8 +80,17 @@ The tab names (Structure, Genomics, Imaging) and their small lines (`data-sub`) 
 
 ## The lab film and the logo
 
-- The film card on the home page plays a short silent loop (`media/lab-film-teaser.mp4`); "Watch the film" opens `media/lab-film-720.mp4`, which is only downloaded when someone presses it. The still image is `media/lab-film-poster.jpg`.
-- To use a new cut of the film, replace those files with new ones of the same names, keeping the film at 720p and under about 15 MB. Update the length ("2:42") in the card in `index.html`.
+- The film card on the home page plays a short silent loop (`media/lab-film-teaser.av1.mp4`, or `.mp4` in older browsers). "Watch the film" opens our own player (`motion/film-player.js` and `.css`). The film is only downloaded when someone reaches for that button, and only the part they watch.
+- The player picks one of four files by itself: `lab-film-1080.av1.mp4` where the device can play AV1 well (the same picture in about half the data), otherwise `lab-film-1080.h264.mp4`; `lab-film-720.*` on slow lines. Viewers can also choose under the settings button.
+- Keys: Space or K play, J and L skip 10 s, arrows 5 s and sound, 0 to 9 jump, C captions, M mute, F full screen, I small window. On a phone, a double tap on the left or right of the picture skips 10 s.
+- The parts of the film (the pieces of the bar and the list on phones) are the `CHAPTERS` line at the top of `motion/film-player.js`: start in seconds, then the name.
+- The words of the captions are in `media/lab-film.vtt`.
+- To use a new cut: make the four files with the commands below from a 1080p, 30 fps master, replace `lab-film.vtt`, `lab-film-poster.jpg` and `lab-film-thumbs.webp` (one 160 x 90 picture every 2 s, 9 in a row), set `CHAPTERS`, the length ("2:42") in the card in `index.html`, and `data-v` on its button. Keep every file under 50 MB (GitHub refuses 100 MB). `+faststart` matters: without it the film cannot start before it is fully downloaded. `-g` sets how quickly a skip lands.
+
+      ffmpeg -i master.mp4 -c:v libaom-av1 -cpu-used 6 -row-mt 1 -crf 40 -b:v 2200k -g 90 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart lab-film-1080.av1.mp4
+      ffmpeg -i master.mp4 -c:v libx264 -preset slow -crf 26 -maxrate 3500k -bufsize 7000k -g 60 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart lab-film-1080.h264.mp4
+
+  For 720p add `-vf scale=-2:720` and use `-b:v 1100k` (AV1), or `-crf 27 -maxrate 1700k -bufsize 3400k` (H.264).
 - The header logo is the tree in `media/logo/mosaic-tree-year.svg` (see "The season tree" below), with the tab icons `icon-32.png` and `icon-180.png`.
 
 ## Logo, phone bar and menu (round 18b)

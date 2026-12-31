@@ -1785,18 +1785,6 @@ button, [role="button"], .btn, .hm-tab, .menu-button, .theme-toggle, .abstract-t
 .a-film .play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .a-film .play:active { scale: .97; }
 @media (max-width: 960px) { .v-A .a-film { aspect-ratio: 16/10; } }
-/* The film has burned-in subtitles at the bottom of the frame: the picture sits at the top
-   and the player's controls get their own 64px strip below it, so they never cover a line. */
-dialog.film-dialog { --film-w: min(1100px, 94vw, (100dvh - 104px) * 16 / 9); padding: 0; border: 0; border-radius: 16px; background: #000; inline-size: var(--film-w); max-inline-size: none; max-block-size: none; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
-dialog.film-dialog::backdrop { background: rgba(5,6,10,.72); backdrop-filter: blur(3px); }
-dialog.film-dialog video { display: block; inline-size: 100%; block-size: calc(var(--film-w) * 9 / 16 + 64px); object-fit: contain; object-position: top; background: #000; }
-dialog.film-dialog .x { all: unset; position: absolute; top: 10px; right: 10px; z-index: 2; cursor: pointer; inline-size: 34px; block-size: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.6); color: #fff; font-size: 20px; }
-dialog.film-dialog .x:focus-visible { outline: 2px solid #fff; }
-@media (prefers-reduced-motion: no-preference) {
-  dialog.film-dialog { transition: opacity 220ms ease, scale 220ms var(--ease-out), overlay 220ms allow-discrete, display 220ms allow-discrete; }
-  dialog.film-dialog:not([open]) { opacity: 0; scale: .97; }
-  @starting-style { dialog.film-dialog[open] { opacity: 0; scale: .97; } }
-}
 
 /* Tile logo in the header */
 .logo-img { width: 84px; height: 84px; border-radius: 14px; }
@@ -2028,7 +2016,7 @@ html:root[data-theme="light"] .msc-footer { --msc-ink:#f3e0cb; --msc-tx:#24150c;
 /* The headline shimmer repaints its text on every frame; 30 steps a second looks the same and costs half (a quarter at 120 Hz). */
 .hero-h1 .grad { animation-timing-function:steps(330); }
 /* After 20 s without input canvas-runtime.js sets data-idle on <html>: the endless CSS loops hold still until the reader moves. */
-:root[data-idle] :is(.hero-h1 .grad, .msc-embers i, .hero-meta .pulse::after, .brand-wordmark::after) { animation-play-state:paused; }
+:root:is([data-idle], [data-film]) :is(.hero-h1 .grad, .msc-embers i, .hero-meta .pulse::after, .brand-wordmark::after) { animation-play-state:paused; }
 .msc-embers.off i { animation-play-state:paused; }
 
 /* Tree logo, Breeze (theme-runtime.js swaps in the split SVG for mouse users): a gust crosses the crown left to right and each

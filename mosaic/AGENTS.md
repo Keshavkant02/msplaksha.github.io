@@ -21,7 +21,9 @@ The site is static HTML, CSS and vanilla JS, served by GitHub Pages from this fo
 | `motion/home-hero.js`, `motion/home-cards.js` | Home wiring (ES modules): tabs, dial, tooltips, project lists, timeline. |
 | `motion/hero-art.js`, `motion/page-bg.js`, `motion/card-tilt.js` | Hero card art, page background tiles (`motion/bg/`), card lift, press and light (cards do not tilt). |
 | `motion/hero-logo.js` | Home hero tile logo: the tiles fly in once, then ripple every 9 s while on screen. |
-| `motion/film.js` + `media/lab-film-*` | Home film card: silent teaser loop, and the full film in a dialog, fetched only on Play. |
+| `motion/film.js` | Home film card: the silent loop, and it fetches the player when the card comes near. |
+| `motion/film-player.js`, `motion/film-player.css` | The film player (no library): 10 s skips, chapters, captions, speed, quality. Not in the bundle; its cache tag is `data-v` on the card's button in `index.html`. |
+| `media/lab-film*` | The film as AV1 and H.264 at 1080p and 720p, captions (`.vtt`), bar thumbnails, posters and the card loop. How they are made: `EDITING.md`. |
 | `media/logo/` | Tile logo sprite (`mosaic-tiles-*.webp`) and the favicons (`icon-32.png`, `icon-180.png`). |
 | `vendor/ui-sdk/` | Vendored web components (segmented control, tooltip, collapsible, timeline). Do not edit. |
 | `members/`, `members/thumbs/`, `news_media/` | WebP photos; 80 px avatar thumbnails in `members/thumbs/`. |
@@ -35,7 +37,7 @@ The site is static HTML, CSS and vanilla JS, served by GitHub Pages from this fo
 - **Images:** WebP. At most 1200 px for news photos and 600 px for member photos. Add `loading="lazy"` below the fold, and `fetchpriority="high"` on a page's main top image.
 - **Formatting:** UTF-8; the repo stores LF line endings (git converts them on Windows). Keep each file's existing style. Do not minify; people read these files.
 - **No new dependencies or build tools.** Prefer plain HTML and CSS features.
-- **Cache tag:** every page links its CSS and JS with `?v=...` (for example `styles.css?v=r33`). When you change `styles.css` or any script, change the tag on all 8 pages, or returning visitors keep the old file.
+- **Cache tag:** every page links its CSS and JS with `?v=...` (for example `styles.css?v=r34`). When you change `styles.css` or any script, change the tag on all 8 pages, or returning visitors keep the old file.
 - **Homepage bundle:** `index.html` loads `motion/home.bundle.js`, which `build.py` joins from the scripts it lists. After changing any of them, run `python build.py`; `python build.py --check` exits 1 when the bundle is stale. The same script copies the header tree (`media/logo/mosaic-tree-year.svg`) into the 7 pages that show it. The ui-sdk parts it uses are one file, `vendor/ui-sdk/home-ui.js` (rebuild command in `build.py`).
 - **Fonts** are self-hosted in `fonts/` (`@font-face` at the top of `styles.css`); do not add Google Fonts links back.
 
